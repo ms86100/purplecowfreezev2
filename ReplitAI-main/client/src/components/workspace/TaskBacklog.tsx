@@ -751,6 +751,132 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
           <p className="text-muted-foreground">Manage your project backlog and move items to milestones</p>
         </div>
         <div className="flex items-center gap-2">
+          {/* Jira Integration Buttons */}
+          {integration && (
+            <>
+              <Button 
+                variant="outline"
+                onClick={handleImportFromJira}
+                disabled={isSyncing}
+                data-testid="button-import-from-jira-top"
+              >
+                {isSyncing ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                    Syncing...
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-4 w-4 mr-2" />
+                    Import from Jira
+                  </>
+                )}
+              </Button>
+              
+              <Button 
+                variant="outline"
+                onClick={openExportDialog}
+                disabled={isSyncing || selectedItems.size === 0}
+                data-testid="button-export-to-jira-top"
+              >
+                {isSyncing ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                    Syncing...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-4 w-4 mr-2" />
+                    Export to Jira ({selectedItems.size})
+                  </>
+                )}
+              </Button>
+            </>
+          )}
+          
+          {/* Add Backlog Item */}
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogTrigger asChild>
+              <Button data-testid="button-add-backlog-item">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Backlog Item
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[600px]">
+              <DialogHeader>
+                <DialogTitle>Add Backlog Item</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <Label htmlFor="title">Title *</Label>
+                  <Input
+                    id="title"
+                    value={formData.title}
+                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    placeholder="Enter item title"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    placeholder="Enter item description"
+                    rows={3}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="priority">Priority</Label>
+                    <SimpleSelect
+                      value={formData.priority}
+                      onValueChange={(value) => setFormData({ ...formData, priority: value })}
+                      placeholder="Select priority"
+                    >
+                      {priorityOptions.map(option => (
+                        <SimpleSelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SimpleSelectItem>
+                      ))}
+                    </SimpleSelect>
+                  </div>
+                  <div>
+                    <Label htmlFor="owner">Owner</Label>
+                    <SimpleSelect
+                      value={formData.owner_id}
+                      onValueChange={(value) => setFormData({ ...formData, owner_id: value })}
+                      placeholder="Select owner"
+                    >
+                      <SimpleSelectItem value="">No owner assigned</SimpleSelectItem>
+                      {stakeholders.map(stakeholder => (
+                        <SimpleSelectItem key={stakeholder.id} value={stakeholder.id}>
+                          {stakeholder.name}
+                        </SimpleSelectItem>
+                      ))}
+                    </SimpleSelect>
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="target_date">Target Date</Label>
+                  <Input
+                    id="target_date"
+                    type="date"
+                    value={formData.target_date}
+                    onChange={(e) => setFormData({ ...formData, target_date: e.target.value })}
+                  />
+                </div>
+                <div className="flex justify-end space-x-2">
+                  <Button type="button" variant="outline" onClick={resetForm}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Add Item</Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+          
           {/* Jira Configuration */}
           <Dialog open={isConfigOpen} onOpenChange={setIsConfigOpen}>
             <DialogTrigger asChild>
@@ -839,87 +965,6 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
               </div>
             </DialogContent>
           </Dialog>
-          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-            <DialogTrigger asChild>
-            <Button onClick={() => setShowAddDialog(true)}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Backlog Item
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[600px]">
-            <DialogHeader>
-              <DialogTitle>Add Backlog Item</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <Label htmlFor="title">Title *</Label>
-                <Input
-                  id="title"
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="Enter item title"
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="description">Description</Label>
-                <Textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Enter item description"
-                  rows={3}
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="priority">Priority</Label>
-                  <SimpleSelect
-                    value={formData.priority}
-                    onValueChange={(value) => setFormData({ ...formData, priority: value })}
-                    placeholder="Select priority"
-                  >
-                    {priorityOptions.map(option => (
-                      <SimpleSelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SimpleSelectItem>
-                    ))}
-                  </SimpleSelect>
-                </div>
-                <div>
-                  <Label htmlFor="owner">Owner</Label>
-                  <SimpleSelect
-                    value={formData.owner_id}
-                    onValueChange={(value) => setFormData({ ...formData, owner_id: value })}
-                    placeholder="Select owner"
-                  >
-                    <SimpleSelectItem value="">No owner assigned</SimpleSelectItem>
-                    {stakeholders.map(stakeholder => (
-                      <SimpleSelectItem key={stakeholder.id} value={stakeholder.id}>
-                        {stakeholder.name}
-                      </SimpleSelectItem>
-                    ))}
-                  </SimpleSelect>
-                </div>
-              </div>
-              <div>
-                <Label htmlFor="target_date">Target Date</Label>
-                <Input
-                  id="target_date"
-                  type="date"
-                  value={formData.target_date}
-                  onChange={(e) => setFormData({ ...formData, target_date: e.target.value })}
-                />
-              </div>
-              <div className="flex justify-end space-x-2">
-                <Button type="button" variant="outline" onClick={resetForm}>
-                  Cancel
-                </Button>
-                <Button type="submit">Add Item</Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
         </div>
       </div>
 
