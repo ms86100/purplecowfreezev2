@@ -522,8 +522,35 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
     console.log("Project ID:", projectId);
     
     try {
-      const token = await getAuthToken();
+      // Try multiple localStorage keys where token might be stored
+      let token = await getAuthToken();
+      
+      // Fallback: check common localStorage keys directly 
+      if (!token) {
+        token = localStorage.getItem('token') || 
+                localStorage.getItem('accessToken') ||
+                localStorage.getItem('auth_token');
+                
+        // Try parsing JSON stored auth objects
+        if (!token) {
+          const authKeys = ['auth_session', 'app_session', 'session', 'user_session'];
+          for (const key of authKeys) {
+            const stored = localStorage.getItem(key);
+            if (stored) {
+              try {
+                const parsed = JSON.parse(stored);
+                token = parsed.token || parsed.access_token || parsed.accessToken;
+                if (token) break;
+              } catch (e) {
+                // Ignore parse errors
+              }
+            }
+          }
+        }
+      }
+      
       console.log("Token exists:", !!token);
+      console.log("All localStorage keys:", Object.keys(localStorage));
       
       if (!token) {
         toast({
