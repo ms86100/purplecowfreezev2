@@ -1,0 +1,95 @@
+2025-09-20T19:33:11.000000000Z [inf]  Starting Container
+2025-09-20T19:33:12.469391055Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T19:33:12.469397172Z [inf]  
+2025-09-20T19:33:12.469404029Z [inf]  > rest-express@1.0.0 start
+2025-09-20T19:33:12.469409821Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T19:33:12.469416028Z [inf]  
+2025-09-20T19:33:12.469423447Z [inf]  7:33:12 PM [express] serving on port 5000 (0.0.0.0)
+2025-09-20T19:35:32.530585103Z [err]  Error: Not allowed by CORS
+2025-09-20T19:35:32.530591923Z [err]      at origin (file:///app/dist/index.js:1332:16)
+2025-09-20T19:35:32.530602173Z [err]      at /app/node_modules/cors/lib/index.js:219:13
+2025-09-20T19:35:32.530608927Z [err]      at optionsCallback (/app/node_modules/cors/lib/index.js:199:9)
+2025-09-20T19:35:32.530618468Z [err]      at corsMiddleware (/app/node_modules/cors/lib/index.js:204:7)
+2025-09-20T19:35:32.530626361Z [err]      at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)
+2025-09-20T19:35:32.530632945Z [err]      at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)
+2025-09-20T19:35:32.530638636Z [err]      at /app/node_modules/express/lib/router/index.js:286:9
+2025-09-20T19:35:32.530644691Z [err]      at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)
+2025-09-20T19:35:32.530649610Z [err]      at next (/app/node_modules/express/lib/router/index.js:280:10)
+2025-09-20T19:35:32.530656537Z [err]      at file:///app/dist/index.js:5166:3
+2025-09-20T19:35:32.530663568Z [err]  Error: Not allowed by CORS
+2025-09-20T19:35:32.530668674Z [err]      at origin (file:///app/dist/index.js:1332:16)
+2025-09-20T19:35:32.530673738Z [err]      at /app/node_modules/cors/lib/index.js:219:13
+2025-09-20T19:35:32.530678883Z [err]      at optionsCallback (/app/node_modules/cors/lib/index.js:199:9)
+2025-09-20T19:35:32.530683856Z [err]      at corsMiddleware (/app/node_modules/cors/lib/index.js:204:7)
+2025-09-20T19:35:32.530689555Z [err]      at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)
+2025-09-20T19:35:32.530694190Z [err]      at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)
+2025-09-20T19:35:32.530700134Z [err]      at /app/node_modules/express/lib/router/index.js:286:9
+2025-09-20T19:35:32.530705336Z [err]      at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)
+2025-09-20T19:35:32.531661159Z [err]      at next (/app/node_modules/express/lib/router/index.js:280:10)
+2025-09-20T19:35:32.531671553Z [err]      at file:///app/dist/index.js:5166:3
+2025-09-20T19:35:32.531678860Z [err]  Error: Not allowed by CORS
+2025-09-20T19:35:32.531685293Z [err]      at origin (file:///app/dist/index.js:1332:16)
+2025-09-20T19:35:32.531691605Z [err]      at /app/node_modules/cors/lib/index.js:219:13
+2025-09-20T19:35:32.531697765Z [err]      at optionsCallback (/app/node_modules/cors/lib/index.js:199:9)
+2025-09-20T19:35:32.531703470Z [err]      at corsMiddleware (/app/node_modules/cors/lib/index.js:204:7)
+2025-09-20T19:35:32.531710544Z [err]      at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)
+2025-09-20T19:35:32.531716793Z [err]      at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)
+2025-09-20T19:35:32.531723792Z [err]      at /app/node_modules/express/lib/router/index.js:286:9
+2025-09-20T19:35:32.531730851Z [err]      at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)
+2025-09-20T19:35:32.531737053Z [err]      at next (/app/node_modules/express/lib/router/index.js:280:10)
+2025-09-20T19:35:32.531744282Z [err]      at file:///app/dist/index.js:5166:3
+2025-09-20T19:35:32.531750741Z [err]  Error: Not allowed by CORS
+2025-09-20T19:35:32.531756549Z [err]      at origin (file:///app/dist/index.js:1332:16)
+2025-09-20T19:35:32.531762451Z [err]      at /app/node_modules/cors/lib/index.js:219:13
+2025-09-20T19:35:32.531768010Z [err]      at optionsCallback (/app/node_modules/cors/lib/index.js:199:9)
+2025-09-20T19:35:32.531774459Z [err]      at corsMiddleware (/app/node_modules/cors/lib/index.js:204:7)
+2025-09-20T19:35:32.531781419Z [err]      at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)
+2025-09-20T19:35:32.531787278Z [err]      at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)
+2025-09-20T19:35:32.531793186Z [err]      at /app/node_modules/express/lib/router/index.js:286:9
+2025-09-20T19:35:32.531800217Z [err]      at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)
+2025-09-20T19:35:32.531805860Z [err]      at next (/app/node_modules/express/lib/router/index.js:280:10)
+2025-09-20T19:35:32.531812953Z [err]      at file:///app/dist/index.js:5166:3
+2025-09-20T19:37:22.589761014Z [err]  Error: Not allowed by CORS
+2025-09-20T19:37:22.589765738Z [err]      at origin (file:///app/dist/index.js:1332:16)
+2025-09-20T19:37:22.589770500Z [err]      at /app/node_modules/cors/lib/index.js:219:13
+2025-09-20T19:37:22.589774982Z [err]      at optionsCallback (/app/node_modules/cors/lib/index.js:199:9)
+2025-09-20T19:37:22.589779895Z [err]      at corsMiddleware (/app/node_modules/cors/lib/index.js:204:7)
+2025-09-20T19:37:22.589785929Z [err]      at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)
+2025-09-20T19:37:22.589791069Z [err]      at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)
+2025-09-20T19:37:22.589795542Z [err]      at /app/node_modules/express/lib/router/index.js:286:9
+2025-09-20T19:37:22.589800058Z [err]      at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)
+2025-09-20T19:37:22.589807125Z [err]      at next (/app/node_modules/express/lib/router/index.js:280:10)
+2025-09-20T19:37:22.589812685Z [err]      at file:///app/dist/index.js:5166:3
+2025-09-20T19:37:22.589819087Z [err]  Error: Not allowed by CORS
+2025-09-20T19:37:22.589823813Z [err]      at origin (file:///app/dist/index.js:1332:16)
+2025-09-20T19:37:22.589828645Z [err]      at /app/node_modules/cors/lib/index.js:219:13
+2025-09-20T19:37:22.589833417Z [err]      at optionsCallback (/app/node_modules/cors/lib/index.js:199:9)
+2025-09-20T19:37:22.589838337Z [err]      at corsMiddleware (/app/node_modules/cors/lib/index.js:204:7)
+2025-09-20T19:37:22.589843437Z [err]      at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)
+2025-09-20T19:37:22.589848224Z [err]      at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)
+2025-09-20T19:37:22.589852886Z [err]      at /app/node_modules/express/lib/router/index.js:286:9
+2025-09-20T19:37:22.589857324Z [err]      at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)
+2025-09-20T19:37:22.589862086Z [err]      at next (/app/node_modules/express/lib/router/index.js:280:10)
+2025-09-20T19:37:22.589867930Z [err]      at file:///app/dist/index.js:5166:3
+2025-09-20T19:37:25.346511051Z [err]  Error: Not allowed by CORS
+2025-09-20T19:37:25.346516915Z [err]      at origin (file:///app/dist/index.js:1332:16)
+2025-09-20T19:37:25.346523387Z [err]      at /app/node_modules/cors/lib/index.js:219:13
+2025-09-20T19:37:25.346529665Z [err]      at optionsCallback (/app/node_modules/cors/lib/index.js:199:9)
+2025-09-20T19:37:25.346535379Z [err]      at corsMiddleware (/app/node_modules/cors/lib/index.js:204:7)
+2025-09-20T19:37:25.346541718Z [err]      at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)
+2025-09-20T19:37:25.346548025Z [err]      at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)
+2025-09-20T19:37:25.346554417Z [err]      at /app/node_modules/express/lib/router/index.js:286:9
+2025-09-20T19:37:25.346564249Z [err]      at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)
+2025-09-20T19:37:25.346570117Z [err]      at next (/app/node_modules/express/lib/router/index.js:280:10)
+2025-09-20T19:37:25.346576239Z [err]      at file:///app/dist/index.js:5166:3
+2025-09-20T19:37:25.349190793Z [err]  Error: Not allowed by CORS
+2025-09-20T19:37:25.349201874Z [err]      at origin (file:///app/dist/index.js:1332:16)
+2025-09-20T19:37:25.349209499Z [err]      at /app/node_modules/cors/lib/index.js:219:13
+2025-09-20T19:37:25.349217722Z [err]      at optionsCallback (/app/node_modules/cors/lib/index.js:199:9)
+2025-09-20T19:37:25.349225136Z [err]      at corsMiddleware (/app/node_modules/cors/lib/index.js:204:7)
+2025-09-20T19:37:25.349233378Z [err]      at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)
+2025-09-20T19:37:25.349240374Z [err]      at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)
+2025-09-20T19:37:25.349247628Z [err]      at /app/node_modules/express/lib/router/index.js:286:9
+2025-09-20T19:37:25.349255118Z [err]      at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)
+2025-09-20T19:37:25.349261519Z [err]      at next (/app/node_modules/express/lib/router/index.js:280:10)
+2025-09-20T19:37:25.349270941Z [err]      at file:///app/dist/index.js:5166:3

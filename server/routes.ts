@@ -127,7 +127,7 @@ async function verifyToken(req: any, res: any, next: any) {
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
-  // CORS configuration for local development
+  // CORS configuration for deployment
   const corsOptions = {
     origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
       try {
@@ -135,15 +135,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const isLocalhost = !!origin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
         const isAllowedEnv = !!origin && allowedEnv.includes(origin);
         let isReplitEnv = false;
+        let isRailwayEnv = false;
+        
         try {
           if (origin) {
             const hostname = new URL(origin).hostname;
             isReplitEnv = /replit\.dev$/.test(hostname);
+            isRailwayEnv = /railway\.app$/.test(hostname);
           }
         } catch {}
 
-        // Allow same-origin requests (no origin header), localhost, and configured origins
-        if (!origin || isLocalhost || isAllowedEnv || isReplitEnv) {
+        // Allow same-origin requests (no origin header), localhost, configured origins, Railway, and Replit
+        if (!origin || isLocalhost || isAllowedEnv || isReplitEnv || isRailwayEnv) {
+          return callback(null, true);
+        }
+
+        // In production, also allow if no specific origins are configured (Railway deployment)
+        if (process.env.NODE_ENV === 'production' && allowedEnv.length === 0) {
           return callback(null, true);
         }
       } catch {}
