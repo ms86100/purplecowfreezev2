@@ -700,7 +700,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         </div>
         <div className="flex items-center gap-2">
           {/* Sync Operations */}
-          <div className="flex items-center gap-1 mr-2" style={{border: "2px solid red", padding: "4px"}}>
+          <div className="flex items-center gap-1 mr-2">
             <Button
               variant="outline"
               size="sm"
@@ -805,37 +805,6 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
             </DialogContent>
           </Dialog>
         </div>
-      </div>
-
-      {/* Search and Multi-select */}
-      <div className="flex items-center gap-4">
-        <Input
-          placeholder="Search backlog items..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="max-w-sm"
-        />
-        {filteredBacklogItems.length > 0 && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={selectAllItems}
-            className="flex items-center gap-1"
-            data-testid="button-select-all"
-          >
-            {selectedItems.size === filteredBacklogItems.length ? (
-              <CheckSquare className="h-4 w-4" />
-            ) : (
-              <Square className="h-4 w-4" />
-            )}
-            {selectedItems.size === filteredBacklogItems.length ? 'Unselect All' : 'Select All'} ({filteredBacklogItems.length})
-          </Button>
-        )}
-        {selectedItems.size > 0 && (
-          <span className="text-sm text-muted-foreground">
-            {selectedItems.size} items selected
-          </span>
-        )}
       </div>
 
       {/* Jira Integration Section */}
@@ -1004,6 +973,37 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
           </CardContent>
         </Card>
       )}
+
+      {/* Search and Multi-select */}
+      <div className="flex items-center gap-4">
+        <Input
+          placeholder="Search backlog items..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="max-w-sm"
+        />
+        {filteredBacklogItems.length > 0 && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={selectAllItems}
+            className="flex items-center gap-1"
+            data-testid="button-select-all"
+          >
+            {selectedItems.size === filteredBacklogItems.length ? (
+              <CheckSquare className="h-4 w-4" />
+            ) : (
+              <Square className="h-4 w-4" />
+            )}
+            {selectedItems.size === filteredBacklogItems.length ? 'Unselect All' : 'Select All'} ({filteredBacklogItems.length})
+          </Button>
+        )}
+        {selectedItems.size > 0 && (
+          <span className="text-sm text-muted-foreground">
+            {selectedItems.size} items selected
+          </span>
+        )}
+      </div>
 
       <div className="grid gap-4">
         {filteredBacklogItems.map((item) => (
