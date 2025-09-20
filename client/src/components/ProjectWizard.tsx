@@ -150,7 +150,7 @@ const ProjectWizard = () => {
 
           if (milestoneResponse.success) {
             createdMilestonesCount++;
-            const createdMilestoneId = milestoneResponse.data?.milestone?.id;
+            const createdMilestoneId = milestoneResponse.data?.id;
 
             // Create tasks for this milestone
             if (createdMilestoneId && milestone.tasks && milestone.tasks.length > 0) {
