@@ -29,4 +29,14 @@ app.use((err: any, req: any, res: any, next: any) => {
   res.status(status).json({ message });
 });
 
-export default app;
+// Vercel serverless function handler
+export default function handler(req: any, res: any) {
+  return new Promise((resolve, reject) => {
+    app(req, res, (result: any) => {
+      if (result instanceof Error) {
+        return reject(result);
+      }
+      return resolve(result);
+    });
+  });
+}
