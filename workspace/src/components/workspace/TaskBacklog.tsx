@@ -518,11 +518,26 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
 
   // Sync operations
   const handleImportFromJira = async () => {
+    console.log("=== FRONTEND IMPORT START ===");
+    console.log("Project ID:", projectId);
+    
     try {
+      const token = await getAuthToken();
+      console.log("Token exists:", !!token);
+      
+      if (!token) {
+        toast({
+          title: 'Authentication Error',
+          description: 'Please log in to import from Jira',
+          variant: 'destructive'
+        });
+        return;
+      }
+
       const response = await fetch(`/api/jira-service/projects/${projectId}/import-from-jira`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${getAuthToken()}`,
+          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         }
       });
@@ -569,10 +584,21 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
     try {
       const selectedItemsArray = Array.from(selectedItems);
       
+      const token = await getAuthToken();
+      if (!token) {
+        toast({
+          title: 'Authentication Error',
+          description: 'Please log in to export to Jira',
+          variant: 'destructive'
+        });
+        setIsExporting(false);
+        return;
+      }
+
       const response = await fetch(`/api/jira-service/projects/${projectId}/bulk-export-to-jira`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${getAuthToken()}`,
+          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
