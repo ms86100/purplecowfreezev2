@@ -114,14 +114,12 @@ const ProjectWizard = () => {
 
     setIsCreating(true);
     try {
-      // Use API client to create project with wizard data
+      // Step 1: Create the project (only the project, not tasks/milestones)
       const response = await apiClient.createProjectWizard({
         projectName: projectData.projectName,
         objective: projectData.objective,
         startDate: projectData.startDate,
         endDate: projectData.endDate,
-        tasks: projectData.tasks,
-        milestones: projectData.milestones,
         inviteEmails: projectData.inviteEmails
       });
 
@@ -129,13 +127,66 @@ const ProjectWizard = () => {
         throw new Error(response.error || 'Failed to create project');
       }
 
+      const projectId = response.data?.project?.id;
+      if (!projectId) {
+        throw new Error('Project created but no ID returned');
+      }
+
+      // Step 2: Create milestones and their tasks
+      let createdTasksCount = 0;
+      let createdMilestonesCount = 0;
+
+      for (const milestone of projectData.milestones) {
+        try {
+          // Create the milestone
+          const milestoneResponse = await apiClient.createMilestone(projectId, {
+            name: milestone.name,
+            description: '',
+            dueDate: milestone.dueDate,
+            status: (milestone.status as 'planning' | 'in_progress' | 'completed' | 'blocked') || 'planning'
+          });
+
+          if (milestoneResponse.success) {
+            createdMilestonesCount++;
+            const createdMilestoneId = milestoneResponse.data?.milestone?.id;
+
+            // Create tasks for this milestone
+            if (createdMilestoneId && milestone.tasks && milestone.tasks.length > 0) {
+              for (const task of milestone.tasks) {
+                try {
+                  const taskResponse = await apiClient.createTaskForMilestone(projectId, {
+                    title: task.title,
+                    description: task.description || '',
+                    status: task.status || 'todo',
+                    priority: task.priority || 'medium',
+                    dueDate: task.dueDate || null,
+                    ownerId: task.ownerId || null,
+                    milestoneId: createdMilestoneId
+                  });
+
+                  if (taskResponse.success) {
+                    createdTasksCount++;
+                  }
+                } catch (taskError) {
+                  console.error('Error creating task:', taskError);
+                  // Continue with other tasks even if one fails
+                }
+              }
+            }
+          }
+        } catch (milestoneError) {
+          console.error('Error creating milestone:', milestoneError);
+          // Continue with other milestones even if one fails
+        }
+      }
+
       toast({
         title: "Project Created Successfully!",
-        description: response.data?.message || `${projectData.projectName} has been created with ${projectData.tasks.length} tasks across ${projectData.milestones.length} milestones.`,
+        description: `${projectData.projectName} has been created with ${createdTasksCount} tasks across ${createdMilestonesCount} milestones.`,
       });
 
       // Show celebration animation then success modal
-      setCreatedProjectId(response.data?.project?.id);
+      setCreatedProjectId(projectId);
       setShowCelebration(true);
       
       // Show success modal after celebration
