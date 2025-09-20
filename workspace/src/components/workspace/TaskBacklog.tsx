@@ -522,7 +522,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
       const response = await fetch(`/api/jira-service/projects/${projectId}/import-from-jira`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${getAuthToken()}`,
           'Content-Type': 'application/json'
         }
       });
@@ -572,7 +572,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
       const response = await fetch(`/api/jira-service/projects/${projectId}/bulk-export-to-jira`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${getAuthToken()}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -785,122 +785,6 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         )}
       </div>
 
-      <div className="grid gap-4">
-        {filteredBacklogItems.map((item) => (
-          <Card key={item.id} className={selectedItems.has(item.id) ? 'ring-2 ring-primary' : ''}>
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="flex items-start gap-3 flex-1">
-                  <button
-                    onClick={() => toggleSelectItem(item.id)}
-                    className="mt-1 hover:bg-muted rounded p-1 transition-colors"
-                    data-testid={`checkbox-${item.id}`}
-                  >
-                    {selectedItems.has(item.id) ? (
-                      <CheckSquare className="h-4 w-4 text-primary" />
-                    ) : (
-                      <Square className="h-4 w-4 text-muted-foreground" />
-                    )}
-                  </button>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <CardTitle className="text-lg">{item.title}</CardTitle>
-                      {item.jira_issue_key && (
-                        <Badge variant="secondary" className="text-xs">
-                          {item.jira_issue_key}
-                        </Badge>
-                      )}
-                      {item.jira_synced && (
-                        <Badge variant="outline" className="text-xs bg-blue-50 border-blue-200 text-blue-700">
-                          Imported from Jira
-                        </Badge>
-                      )}
-                    </div>
-                    {item.description && (
-                      <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-2 mt-3">
-                      <Badge variant={getPriorityBadgeVariant(item.priority)}>
-                        {item.priority}
-                      </Badge>
-                      {item.source_type === 'action_item' && (
-                        <Badge variant="outline">From Discussion</Badge>
-                      )}
-                      {item.source_type === 'retrospective' && (
-                        <Badge variant="outline">Converted from Retrospective</Badge>
-                      )}
-                      {item.source_type === 'jira' && !item.jira_synced && (
-                        <Badge variant="outline">From Jira</Badge>
-                      )}
-                    {item.target_date && (
-                      <div className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        {new Date(item.target_date).toLocaleDateString()}
-                      </div>
-                    )}
-                    {item.owner_id && (
-                      <div className="text-xs text-muted-foreground flex items-center gap-1">
-                        <User className="h-3 w-3" />
-                        {getStakeholderName(item.owner_id)}
-                      </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openMoveDialog(item)}
-                  >
-                    <ArrowRight className="h-4 w-4 mr-1" />
-                    Move to Milestone
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openEditDialog(item)}
-                  >
-                    <Edit2 className="h-4 w-4" />
-                  </Button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="outline" size="sm">
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Delete Backlog Item</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Are you sure you want to delete this backlog item? This action cannot be undone.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDelete(item.id)}>
-                          Delete
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </div>
-              </div>
-            </CardHeader>
-          </Card>
-        ))}
-        
-        {filteredBacklogItems.length === 0 && (
-          <Card>
-            <CardContent className="text-center py-8">
-              <p className="text-muted-foreground">
-                {searchTerm ? 'No backlog items found matching your search.' : 'No backlog items yet. Create your first item to get started.'}
-              </p>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-
       {/* Jira Integration Section */}
       {!integration ? (
         <Card>
@@ -1067,6 +951,122 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
           </CardContent>
         </Card>
       )}
+
+      <div className="grid gap-4">
+        {filteredBacklogItems.map((item) => (
+          <Card key={item.id} className={selectedItems.has(item.id) ? 'ring-2 ring-primary' : ''}>
+            <CardHeader>
+              <div className="flex items-start justify-between">
+                <div className="flex items-start gap-3 flex-1">
+                  <button
+                    onClick={() => toggleSelectItem(item.id)}
+                    className="mt-1 hover:bg-muted rounded p-1 transition-colors"
+                    data-testid={`checkbox-${item.id}`}
+                  >
+                    {selectedItems.has(item.id) ? (
+                      <CheckSquare className="h-4 w-4 text-primary" />
+                    ) : (
+                      <Square className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </button>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <CardTitle className="text-lg">{item.title}</CardTitle>
+                      {item.jira_issue_key && (
+                        <Badge variant="secondary" className="text-xs">
+                          {item.jira_issue_key}
+                        </Badge>
+                      )}
+                      {item.jira_synced && (
+                        <Badge variant="outline" className="text-xs bg-blue-50 border-blue-200 text-blue-700">
+                          Imported from Jira
+                        </Badge>
+                      )}
+                    </div>
+                    {item.description && (
+                      <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2 mt-3">
+                      <Badge variant={getPriorityBadgeVariant(item.priority)}>
+                        {item.priority}
+                      </Badge>
+                      {item.source_type === 'action_item' && (
+                        <Badge variant="outline">From Discussion</Badge>
+                      )}
+                      {item.source_type === 'retrospective' && (
+                        <Badge variant="outline">Converted from Retrospective</Badge>
+                      )}
+                      {item.source_type === 'jira' && !item.jira_synced && (
+                        <Badge variant="outline">From Jira</Badge>
+                      )}
+                    {item.target_date && (
+                      <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        {new Date(item.target_date).toLocaleDateString()}
+                      </div>
+                    )}
+                    {item.owner_id && (
+                      <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <User className="h-3 w-3" />
+                        {getStakeholderName(item.owner_id)}
+                      </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openMoveDialog(item)}
+                  >
+                    <ArrowRight className="h-4 w-4 mr-1" />
+                    Move to Milestone
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openEditDialog(item)}
+                  >
+                    <Edit2 className="h-4 w-4" />
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="outline" size="sm">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Backlog Item</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Are you sure you want to delete this backlog item? This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleDelete(item.id)}>
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </div>
+            </CardHeader>
+          </Card>
+        ))}
+        
+        {filteredBacklogItems.length === 0 && (
+          <Card>
+            <CardContent className="text-center py-8">
+              <p className="text-muted-foreground">
+                {searchTerm ? 'No backlog items found matching your search.' : 'No backlog items yet. Create your first item to get started.'}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
 
       {/* Edit Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
