@@ -535,9 +535,13 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
             jira_project_key: result.data.jira_project_key || ''
           });
         }
+      } else {
+        // Set integration to null if no integration exists (normal case)
+        setIntegration(null);
       }
     } catch (error) {
       console.error('Error fetching Jira integration:', error);
+      setIntegration(null);
     }
   };
 
