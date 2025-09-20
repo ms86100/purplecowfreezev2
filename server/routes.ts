@@ -512,10 +512,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     } catch (error) {
-      console.error('Login error:', error);
+      console.error('Login error:', error instanceof Error ? error.message : 'Unknown error');
       res.status(500).json({ 
         success: false,
-        error: error instanceof Error ? error.message : "Login failed" 
+        error: "Authentication failed. Please try again." 
       });
     }
   });
@@ -588,10 +588,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     } catch (error) {
-      console.error('Register error:', error);
+      console.error('Register error:', error instanceof Error ? error.message : 'Unknown error');
       res.status(500).json({ 
         success: false,
-        error: error instanceof Error ? error.message : "Registration failed" 
+        error: "Registration failed. Please try again." 
       });
     }
   });

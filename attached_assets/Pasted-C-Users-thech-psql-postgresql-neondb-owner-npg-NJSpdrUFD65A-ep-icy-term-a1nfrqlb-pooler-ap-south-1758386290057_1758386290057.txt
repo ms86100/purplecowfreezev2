@@ -1,0 +1,39 @@
+C:\Users\thech>psql "postgresql://neondb_owner:npg_NJSpdrUFD65A@ep-icy-term-a1nfrqlb-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
+psql (17.5)
+WARNING: Console code page (437) differs from Windows code page (1252)
+         8-bit characters might not work correctly. See psql reference
+         page "Notes for Windows users" for details.
+SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, compression: off, ALPN: postgresql)
+Type "help" for help.
+
+neondb=> \dt
+                     List of relations
+ Schema |            Name            | Type  |    Owner
+--------+----------------------------+-------+--------------
+ public | budget_categories          | table | neondb_owner
+ public | budget_receipts            | table | neondb_owner
+ public | budget_spending            | table | neondb_owner
+ public | budget_type_config         | table | neondb_owner
+ public | discussion_action_items    | table | neondb_owner
+ public | discussion_change_log      | table | neondb_owner
+ public | iteration_weeks            | table | neondb_owner
+ public | jira_integrations          | table | neondb_owner
+ public | jira_sync_history          | table | neondb_owner
+ public | migration_jobs             | table | neondb_owner
+ public | milestones                 | table | neondb_owner
+ public | module_access_audit        | table | neondb_owner
+ public | module_permissions         | table | neondb_owner
+ public | project_budgets            | table | neondb_owner
+ public | project_discussions        | table | neondb_owner
+ public | project_members            | table | neondb_owner
+ public | projects                   | table | neondb_owner
+ public | restoration_logs           | table | neondb_owner
+ public | retrospective_action_items | table | neondb_owner
+ public | retrospective_card_votes   | table | neondb_owner
+ public | retrospective_cards        | table | neondb_owner
+ public | retrospective_columns      | table | neondb_owner
+ public | retrospectives             | table | neondb_owner
+ public | risk_register              | table | neondb_owner
+ public | stakeholders               | table | neondb_owner
+ public | task_backlog               | table | neondb_owner
+-- More  --
