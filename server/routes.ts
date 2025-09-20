@@ -681,16 +681,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Wizard service - Create project
   app.post("/api/wizard-service/projects/create", async (req, res) => {
     try {
+      const { projectName, objective, startDate, endDate, milestones: requestMilestones, tasks: requestTasks, inviteEmails } = req.body;
+      
+      // Create the project first
       const newProject = await db.insert(projects).values({
-        name: req.body.projectName || 'New Project',
-        description: req.body.objective || '',
+        name: projectName || 'New Project',
+        description: objective || '',
         status: "planning",
         priority: "medium",
-        start_date: req.body.startDate || new Date().toISOString().split('T')[0],
-        end_date: req.body.endDate || new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
+        start_date: startDate || new Date().toISOString().split('T')[0],
+        end_date: endDate || new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
         created_by: "6dc39f1e-2af3-4b78-8488-317d90f4f538",
         department_id: "3af3b0f4-adca-4f11-826c-20ed36b31d46"
       }).returning();
+
+      const projectId = newProject[0].id;
+      const createdBy = "6dc39f1e-2af3-4b78-8488-317d90f4f538";
+      const departmentId = "3af3b0f4-adca-4f11-826c-20ed36b31d46";
+
+      let totalTasksCreated = 0;
+      let totalMilestonesCreated = 0;
+
+      // Create milestones and their associated tasks
+      if (requestMilestones && Array.isArray(requestMilestones)) {
+        for (const milestoneData of requestMilestones) {
+          // Create the milestone
+          const newMilestone = await db.insert(milestones).values({
+            project_id: projectId,
+            name: milestoneData.name || 'Unnamed Milestone',
+            description: milestoneData.description || '',
+            due_date: milestoneData.due_date || milestoneData.dueDate || new Date().toISOString().split('T')[0],
+            status: milestoneData.status || "planning",
+            created_by: createdBy,
+            department_id: departmentId
+          }).returning();
+
+          const milestoneId = newMilestone[0].id;
+          totalMilestonesCreated++;
+
+          // Create tasks for this milestone
+          if (milestoneData.tasks && Array.isArray(milestoneData.tasks)) {
+            for (const taskData of milestoneData.tasks) {
+              await db.insert(tasks).values({
+                project_id: projectId,
+                milestone_id: milestoneId,
+                title: taskData.title || 'Unnamed Task',
+                description: taskData.description || '',
+                status: taskData.status || "todo",
+                priority: taskData.priority || "medium",
+                owner_id: taskData.ownerId || null,
+                due_date: taskData.dueDate || null,
+                created_by: createdBy,
+                department_id: departmentId
+              });
+              totalTasksCreated++;
+            }
+          }
+        }
+      }
+
+      // Handle any standalone tasks (not associated with milestones)
+      if (requestTasks && Array.isArray(requestTasks)) {
+        for (const taskData of requestTasks) {
+          await db.insert(tasks).values({
+            project_id: projectId,
+            milestone_id: null, // Standalone task
+            title: taskData.title || 'Unnamed Task',
+            description: taskData.description || '',
+            status: taskData.status || "todo",
+            priority: taskData.priority || "medium",
+            owner_id: taskData.ownerId || null,
+            due_date: taskData.dueDate || null,
+            created_by: createdBy,
+            department_id: departmentId
+          });
+          totalTasksCreated++;
+        }
+      }
       
       res.json({
         success: true,
@@ -699,10 +766,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             id: newProject[0].id,
             name: newProject[0].name
           },
-          message: "Project created successfully"
+          message: `Project created successfully with ${totalMilestonesCreated} milestones and ${totalTasksCreated} tasks`
         }
       });
     } catch (error) {
+      console.error('Error creating project with wizard:', error);
       res.status(500).json({ 
         success: false,
         error: error instanceof Error ? error.message : "Failed to create project" 
