@@ -133,7 +133,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
       if (!response.success) {
         throw new Error(response.error || 'Failed to fetch backlog items');
       }
-      setBacklogItems(response.data || []);
+      setBacklogItems(Array.isArray(response.data) ? response.data : response.data?.items || []);
     } catch (error) {
       console.error('Error fetching backlog items:', error);
     }
@@ -158,7 +158,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         throw new Error(response.error || 'Failed to fetch milestones');
       }
       // Extract milestones from response
-      setMilestones(Array.isArray(response.data) ? response.data : response.data.milestones || []);
+      setMilestones(Array.isArray(response.data) ? response.data : response.data?.milestones || []);
     } catch (error) {
       console.error('Error fetching milestones:', error);
     }
@@ -730,10 +730,18 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
     }
   };
 
-  const filteredBacklogItems = backlogItems.filter(item =>
-    item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.description?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredBacklogItems = backlogItems.filter(item => {
+    // First filter by search term
+    const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.description?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    // Filter out items that have been moved to milestones
+    // More deterministic approach: exclude items with status indicating they've been moved
+    const isStillInBacklog = !(item.status === 'moved' || item.status === 'completed' || 
+      item.status === 'in_milestone' || (item as any).milestone_id || (item as any).milestoneId);
+    
+    return matchesSearch && isStillInBacklog;
+  });
 
   return (
     <div className="space-y-6">
