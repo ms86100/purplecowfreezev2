@@ -120,6 +120,8 @@ const ProjectWizard = () => {
         objective: projectData.objective,
         startDate: projectData.startDate,
         endDate: projectData.endDate,
+        tasks: [], // Empty - we'll create tasks separately using proper endpoints
+        milestones: [], // Empty - we'll create milestones separately using proper endpoints
         inviteEmails: projectData.inviteEmails
       });
 
