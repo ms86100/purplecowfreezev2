@@ -241,7 +241,14 @@ const ProjectOverview = () => {
                       <AlertDialogAction
                         onClick={deleteProject}
                         disabled={deleteConfirmText !== project.name}
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        style={{
+                          backgroundColor: '#dc2626',
+                          color: 'white',
+                          border: '1px solid #dc2626',
+                          padding: '8px 16px',
+                          borderRadius: '6px',
+                          fontWeight: '500'
+                        }}
                       >
                         Delete Project
                       </AlertDialogAction>
