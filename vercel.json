@@ -5,8 +5,7 @@
   "functions": {
     "api/**/*.ts": {
       "maxDuration": 60,
-      "memory": 2048,
-      "runtime": "nodejs18.x"
+      "memory": 2048
     }
   },
   "regions": ["iad1"],
