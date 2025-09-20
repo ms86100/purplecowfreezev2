@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, ArrowRight, Calendar, User, CheckSquare, Square } from 'lucide-react';
+import { Plus, Edit2, Trash2, ArrowRight, Calendar, User, Download, Upload, CheckSquare, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +29,11 @@ interface BacklogItem {
   source_id: string;
   created_at: string;
   updated_at: string;
+  jira_synced?: boolean;
+  jira_issue_key?: string;
+  jira_issue_id?: string;
+  jira_sync_enabled?: boolean;
+  jira_last_sync?: string;
 }
 
 interface Stakeholder {
@@ -61,10 +66,13 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showMoveDialog, setShowMoveDialog] = useState(false);
+  const [showExportDialog, setShowExportDialog] = useState(false);
   const [editingItem, setEditingItem] = useState<BacklogItem | null>(null);
   const [movingItem, setMovingItem] = useState<BacklogItem | null>(null);
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
-  
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState<any[]>([]);
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -88,12 +96,8 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         throw new Error(response.error || 'Failed to fetch backlog items');
       }
       setBacklogItems(response.data?.items || []);
-    } catch (error: any) {
-      toast({
-        title: 'Error',
-        description: 'Failed to fetch backlog items',
-        variant: 'destructive'
-      });
+    } catch (error) {
+      console.error('Error fetching backlog items:', error);
     }
   };
 
@@ -104,7 +108,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         throw new Error(response.error || 'Failed to fetch stakeholders');
       }
       setStakeholders(response.data?.stakeholders || []);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error fetching stakeholders:', error);
     }
   };
@@ -116,7 +120,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         throw new Error(response.error || 'Failed to fetch milestones');
       }
       setMilestones(response.data || []);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error fetching milestones:', error);
     }
   };
@@ -138,12 +142,12 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
       if (!response.success) {
         throw new Error(response.error || 'Failed to create backlog item');
       }
-      
+
       toast({
         title: 'Success',
         description: 'Backlog item created successfully'
       });
-      
+
       resetForm();
       fetchBacklogItems();
     } catch (error: any) {
@@ -171,12 +175,12 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
       if (!response.success) {
         throw new Error(response.error || 'Failed to update backlog item');
       }
-      
+
       toast({
         title: 'Success',
         description: 'Backlog item updated successfully'
       });
-      
+
       setShowEditDialog(false);
       setEditingItem(null);
       resetForm();
@@ -193,16 +197,16 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
   const handleDelete = async (itemId: string) => {
     try {
       const response = await apiClient.deleteBacklogItem(projectId, itemId);
-      
+
       if (!response.success) {
         throw new Error(response.error || 'Failed to delete backlog item');
       }
-      
+
       toast({
         title: 'Success',
         description: 'Backlog item deleted successfully'
       });
-      
+
       fetchBacklogItems();
     } catch (error: any) {
       toast({
@@ -218,16 +222,16 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
 
     try {
       const response = await apiClient.moveBacklogToMilestone(projectId, movingItem.id, selectedMilestone);
-      
+
       if (!response.success) {
         throw new Error(response.error || 'Failed to move item to milestone');
       }
-      
+
       toast({
         title: 'Success',
         description: 'Item moved to milestone successfully'
       });
-      
+
       setShowMoveDialog(false);
       setMovingItem(null);
       setSelectedMilestone('');
@@ -288,64 +292,252 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
     }
   };
 
-  const filteredBacklogItems = backlogItems.filter(item =>
-    item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.description.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Sync operations
+  const handleImportFromJira = async () => {
+    try {
+      const response = await fetch(`/api/jira-service/projects/${projectId}/import-from-jira`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json'
+        }
+      });
 
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'critical': return 'bg-red-100 text-red-800';
-      case 'high': return 'bg-orange-100 text-orange-800';
-      case 'medium': return 'bg-yellow-100 text-yellow-800';
-      case 'low': return 'bg-green-100 text-green-800';
-      default: return 'bg-gray-100 text-gray-800';
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to import from Jira');
+      }
+
+      toast({
+        title: 'Success',
+        description: `Imported ${result.data.imported} tasks from Jira. ${result.data.skipped} tasks were skipped.`
+      });
+
+      fetchBacklogItems();
+    } catch (error: any) {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to import from Jira',
+        variant: 'destructive'
+      });
     }
   };
 
-  const getStakeholderName = (stakeholderId: string) => {
-    const stakeholder = stakeholders.find(s => s.id === stakeholderId);
-    return stakeholder ? stakeholder.name : 'Unassigned';
+  const openExportDialog = () => {
+    if (selectedItems.size === 0) {
+      toast({
+        title: 'No items selected',
+        description: 'Please select at least one backlog item to export to Jira.',
+        variant: 'destructive'
+      });
+      return;
+    }
+    setShowExportDialog(true);
   };
 
-  const formatDate = (dateString: string) => {
-    if (!dateString) return 'No date set';
-    return new Date(dateString).toLocaleDateString();
+  const handleExportToJira = async () => {
+    if (selectedItems.size === 0) return;
+
+    setIsExporting(true);
+    setExportProgress([]);
+
+    try {
+      const selectedItemsArray = Array.from(selectedItems);
+
+      const response = await fetch(`/api/jira-service/projects/${projectId}/bulk-export-to-jira`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          taskIds: selectedItemsArray
+        })
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to export to Jira');
+      }
+
+      setExportProgress(result.data.results || []);
+
+      const successCount = result.data.results?.filter((r: any) => r.status === 'success').length || 0;
+      const failureCount = result.data.results?.filter((r: any) => r.status === 'failed').length || 0;
+
+      toast({
+        title: 'Export Complete',
+        description: `Successfully exported ${successCount} tasks. ${failureCount} failed.`
+      });
+
+      // Refresh backlog to show updated sync status
+      fetchBacklogItems();
+      setSelectedItems(new Set());
+
+    } catch (error: any) {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to export to Jira',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const getPriorityBadgeVariant = (priority: string) => {
+    switch (priority) {
+      case 'critical': return 'destructive';
+      case 'high': return 'default';
+      case 'medium': return 'secondary';
+      case 'low': return 'outline';
+      default: return 'outline';
+    }
+  };
+
+  const getStakeholderName = (ownerId: string) => {
+    const stakeholder = stakeholders.find(s => s.id === ownerId);
+    return stakeholder?.name || 'Unassigned';
+  };
+
+  const filteredBacklogItems = backlogItems.filter(item =>
+    item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.description?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const getSelectedItemsForExport = () => {
+    return backlogItems.filter(item => selectedItems.has(item.id));
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Task Backlog</h1>
+          <h2 className="text-2xl font-bold">Task Backlog</h2>
           <p className="text-muted-foreground">Manage your project backlog and move items to milestones</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button 
-            onClick={() => setShowAddDialog(true)} 
-            className="flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Add Backlog Item
-          </Button>
+          {/* Sync Operations */}
+          <div className="flex items-center gap-1 mr-2" style={{border: "2px solid red", padding: "4px"}}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleImportFromJira}
+              title="Import tasks from Jira project"
+              data-testid="button-import-from-jira"
+            >
+              <Download className="h-4 w-4 mr-1" />
+              Import from Jira
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={openExportDialog}
+              disabled={selectedItems.size === 0}
+              title="Export selected tasks to Jira"
+              data-testid="button-export-to-jira"
+            >
+              <Upload className="h-4 w-4 mr-1" />
+              Export to Jira ({selectedItems.size})
+            </Button>
+          </div>
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogTrigger asChild>
+              <Button onClick={() => setShowAddDialog(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Backlog Item
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle>Add Backlog Item</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="title">Title *</Label>
+                <Input
+                  id="title"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  placeholder="Enter item title"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Enter item description"
+                  rows={3}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="priority">Priority</Label>
+                  <SimpleSelect
+                    value={formData.priority}
+                    onValueChange={(value) => setFormData({ ...formData, priority: value })}
+                  >
+                    {priorityOptions.map(option => (
+                      <SimpleSelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SimpleSelectItem>
+                    ))}
+                  </SimpleSelect>
+                </div>
+                <div>
+                  <Label htmlFor="owner">Owner</Label>
+                  <SimpleSelect
+                    value={formData.owner_id}
+                    onValueChange={(value) => setFormData({ ...formData, owner_id: value })}
+                  >
+                    <SimpleSelectItem value="">Unassigned</SimpleSelectItem>
+                    {stakeholders.map(stakeholder => (
+                      <SimpleSelectItem key={stakeholder.id} value={stakeholder.id}>
+                        {stakeholder.name}
+                      </SimpleSelectItem>
+                    ))}
+                  </SimpleSelect>
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="target_date">Target Date</Label>
+                <Input
+                  id="target_date"
+                  type="date"
+                  value={formData.target_date}
+                  onChange={(e) => setFormData({ ...formData, target_date: e.target.value })}
+                />
+              </div>
+              <div className="flex justify-end space-x-2">
+                <Button type="button" variant="outline" onClick={resetForm}>
+                  Cancel
+                </Button>
+                <Button type="submit">Create Item</Button>
+              </div>
+            </form>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
-      <div className="flex items-center justify-between">
+      {/* Search */}
+      <div className="flex items-center gap-4">
         <Input
           placeholder="Search backlog items..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-sm"
         />
-        
-        <div className="flex items-center gap-2">
-          {selectedItems.size > 0 && (
-            <div className="text-sm text-muted-foreground">
-              {selectedItems.size} item{selectedItems.size !== 1 ? 's' : ''} selected
-            </div>
-          )}
-        </div>
+        {selectedItems.size > 0 && (
+          <div className="text-sm text-muted-foreground">
+            {selectedItems.size} item{selectedItems.size !== 1 ? 's' : ''} selected
+          </div>
+        )}
       </div>
 
       {/* Backlog Items */}
@@ -389,9 +581,14 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                       <div className="space-y-2 flex-1">
                         <div className="flex items-center gap-2">
                           <h3 className="font-medium text-lg">{item.title}</h3>
-                          <Badge className={getPriorityColor(item.priority)}>
+                          <Badge variant={getPriorityBadgeVariant(item.priority)}>
                             {item.priority}
                           </Badge>
+                          {item.jira_issue_key && (
+                            <Badge variant="outline" className="text-xs">
+                              {item.jira_issue_key}
+                            </Badge>
+                          )}
                         </div>
                         
                         {item.description && (
@@ -405,7 +602,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                           </div>
                           <div className="flex items-center gap-1">
                             <Calendar className="w-4 h-4" />
-                            {formatDate(item.target_date)}
+                            {item.target_date ? new Date(item.target_date).toLocaleDateString() : 'No date set'}
                           </div>
                         </div>
                       </div>
@@ -462,92 +659,11 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         )}
       </div>
 
-      {/* Add Dialog */}
-      <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add Backlog Item</DialogTitle>
-            <DialogDescription>
-              Create a new item for your project backlog
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="title">Title *</Label>
-              <Input
-                id="title"
-                value={formData.title}
-                onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                placeholder="Enter item title"
-                required
-              />
-            </div>
-            <div>
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                value={formData.description}
-                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                placeholder="Enter item description"
-                rows={3}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="priority">Priority</Label>
-                <SimpleSelect
-                  value={formData.priority}
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, priority: value }))}
-                >
-                  {priorityOptions.map(option => (
-                    <SimpleSelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SimpleSelectItem>
-                  ))}
-                </SimpleSelect>
-              </div>
-              <div>
-                <Label htmlFor="owner">Owner</Label>
-                <SimpleSelect
-                  value={formData.owner_id}
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, owner_id: value }))}
-                >
-                  <SimpleSelectItem value="">Unassigned</SimpleSelectItem>
-                  {stakeholders.map(stakeholder => (
-                    <SimpleSelectItem key={stakeholder.id} value={stakeholder.id}>
-                      {stakeholder.name}
-                    </SimpleSelectItem>
-                  ))}
-                </SimpleSelect>
-              </div>
-            </div>
-            <div>
-              <Label htmlFor="target_date">Target Date</Label>
-              <Input
-                id="target_date"
-                type="date"
-                value={formData.target_date}
-                onChange={(e) => setFormData(prev => ({ ...prev, target_date: e.target.value }))}
-              />
-            </div>
-            <div className="flex justify-end space-x-2">
-              <Button type="button" variant="outline" onClick={resetForm}>
-                Cancel
-              </Button>
-              <Button type="submit">Create Item</Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
-
       {/* Edit Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
             <DialogTitle>Edit Backlog Item</DialogTitle>
-            <DialogDescription>
-              Update the details of your backlog item
-            </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleUpdate} className="space-y-4">
             <div>
@@ -555,7 +671,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
               <Input
                 id="edit_title"
                 value={formData.title}
-                onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="Enter item title"
                 required
               />
@@ -565,7 +681,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
               <Textarea
                 id="edit_description"
                 value={formData.description}
-                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Enter item description"
                 rows={3}
               />
@@ -575,7 +691,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                 <Label htmlFor="edit_priority">Priority</Label>
                 <SimpleSelect
                   value={formData.priority}
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, priority: value }))}
+                  onValueChange={(value) => setFormData({ ...formData, priority: value })}
                 >
                   {priorityOptions.map(option => (
                     <SimpleSelectItem key={option.value} value={option.value}>
@@ -588,7 +704,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                 <Label htmlFor="edit_owner">Owner</Label>
                 <SimpleSelect
                   value={formData.owner_id}
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, owner_id: value }))}
+                  onValueChange={(value) => setFormData({ ...formData, owner_id: value })}
                 >
                   <SimpleSelectItem value="">Unassigned</SimpleSelectItem>
                   {stakeholders.map(stakeholder => (
@@ -605,7 +721,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                 id="edit_target_date"
                 type="date"
                 value={formData.target_date}
-                onChange={(e) => setFormData(prev => ({ ...prev, target_date: e.target.value }))}
+                onChange={(e) => setFormData({ ...formData, target_date: e.target.value })}
               />
             </div>
             <div className="flex justify-end space-x-2">
@@ -662,6 +778,80 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                 disabled={!selectedMilestone}
               >
                 Move to Milestone
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Export to Jira Confirmation Dialog */}
+      <Dialog open={showExportDialog} onOpenChange={setShowExportDialog}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle>Export to Jira</DialogTitle>
+            <DialogDescription>
+              Export selected backlog items to your connected Jira project
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              You are about to export {selectedItems.size} backlog items to Jira. This will create or update issues in your connected Jira project.
+            </p>
+            
+            <div className="max-h-40 overflow-y-auto border rounded p-2">
+              <h4 className="font-medium mb-2">Selected Items:</h4>
+              {getSelectedItemsForExport().map((item) => (
+                <div key={item.id} className="text-sm py-1 flex items-center gap-2">
+                  <span>• {item.title}</span>
+                  {item.jira_issue_key && (
+                    <Badge variant="secondary" className="text-xs">
+                      {item.jira_issue_key}
+                    </Badge>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {isExporting && (
+              <div className="space-y-2">
+                <div className="text-sm font-medium">Export Progress:</div>
+                <div className="max-h-32 overflow-y-auto space-y-1">
+                  {exportProgress.map((result, index) => (
+                    <div key={index} className="text-xs flex items-center gap-2">
+                      <span className={result.status === 'success' ? 'text-green-600' : 'text-red-600'}>
+                        {result.status === 'success' ? '✓' : '✗'}
+                      </span>
+                      <span>{result.task_title}</span>
+                      {result.jira_issue_key && (
+                        <Badge variant="secondary" className="text-xs">
+                          {result.jira_issue_key}
+                        </Badge>
+                      )}
+                      {result.error && (
+                        <span className="text-red-600">({result.error})</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end space-x-2">
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => setShowExportDialog(false)}
+                disabled={isExporting}
+                data-testid="button-cancel-export"
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleExportToJira}
+                disabled={isExporting}
+                data-testid="button-confirm-export"
+              >
+                {isExporting ? 'Exporting...' : 'Export to Jira'}
               </Button>
             </div>
           </div>

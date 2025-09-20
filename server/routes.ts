@@ -3049,6 +3049,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Budget service - Create or update project budget
+  app.post("/api/budget-service/projects/:projectId/budget", async (req, res) => {
+    try {
+      const projectId = req.params.projectId;
+      
+      // Check if budget already exists
+      let budget = await db.select().from(projectBudgets).where(eq(projectBudgets.project_id, projectId)).limit(1);
+      
+      if (budget.length > 0) {
+        // Update existing budget
+        const updatedBudget = await db.update(projectBudgets)
+          .set({
+            ...req.body,
+            updated_at: new Date()
+          })
+          .where(eq(projectBudgets.id, budget[0].id))
+          .returning();
+        
+        res.json({
+          success: true,
+          data: updatedBudget[0]
+        });
+      } else {
+        // Create new budget
+        const newBudget = await db.insert(projectBudgets).values({
+          project_id: projectId,
+          ...req.body,
+          created_by: "6dc39f1e-2af3-4b78-8488-317d90f4f538"
+        }).returning();
+        
+        res.json({
+          success: true,
+          data: newBudget[0]
+        });
+      }
+    } catch (error) {
+      res.status(500).json({ 
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to create or update budget" 
+      });
+    }
+  });
+
   // Budget service - Create or update budget category
   app.post("/api/budget-service/projects/:projectId/categories", async (req, res) => {
     try {
