@@ -241,7 +241,7 @@ const ProjectOverview = () => {
                       <AlertDialogAction
                         onClick={deleteProject}
                         disabled={deleteConfirmText !== project.name}
-                        className="bg-status-error hover:bg-status-error/90"
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
                         Delete Project
                       </AlertDialogAction>

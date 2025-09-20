@@ -71,25 +71,25 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-64 bg-surface-default border-border shadow-elevated" align="end" forceMount>
+              <DropdownMenuContent className="w-64 bg-popover border shadow-lg z-[2100]" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal p-4">
                   <div className="flex flex-col space-y-2">
-                    <p className="text-sm font-semibold leading-none text-text-primary">{user?.email}</p>
-                    <p className="text-xs leading-none text-text-muted font-medium">
+                    <p className="text-sm font-semibold leading-none">{user?.email}</p>
+                    <p className="text-xs leading-none text-muted-foreground font-medium">
                       User
                     </p>
                   </div>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-border" />
-                <DropdownMenuItem className="p-3 text-text-primary hover:bg-surface-alt">
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="p-3">
                   <User className="mr-3 h-4 w-4" />
                   <span>Profile Settings</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="p-3 text-text-primary hover:bg-surface-alt">
+                <DropdownMenuItem className="p-3">
                   <Settings className="mr-3 h-4 w-4" />
                   <span>Preferences</span>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-border" />
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={signOut} className="p-3 text-destructive hover:bg-destructive/5">
                   <LogOut className="mr-3 h-4 w-4" />
                   <span>Sign Out</span>
