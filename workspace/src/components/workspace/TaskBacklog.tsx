@@ -420,7 +420,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         </div>
         <div className="flex items-center gap-2">
           {/* Sync Operations */}
-          <div className="flex items-center gap-1 mr-2" style={{border: "2px solid red", padding: "4px"}}>
+          <div className="flex items-center gap-2 mr-2">
             <Button
               variant="outline"
               size="sm"
