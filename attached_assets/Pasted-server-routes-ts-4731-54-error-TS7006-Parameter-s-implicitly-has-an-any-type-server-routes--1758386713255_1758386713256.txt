@@ -1,0 +1,21 @@
+server/routes.ts(4731,54): error TS7006: Parameter 's' implicitly has an 'any' type.
+server/routes.ts(4732,57): error TS7006: Parameter 's' implicitly has an 'any' type.
+server/routes.ts(4733,54): error TS7006: Parameter 's' implicitly has an 'any' type.
+server/routes.ts(4776,32): error TS2339: Property 'user_id' does not exist on type 'PgTableWithColumns<{ name: "team_members"; schema: undefined; columns: { id: PgColumn<{ name: "id"; tableName: "team_members"; dataType: "string"; columnType: "PgUUID"; data: string; driverParam: string; notNull: true; hasDefault: true; ... 6 more ...; generated: undefined; }, {}, {}>; ... 6 more ...; updated_at: Pg...'.
+server/routes.ts(4801,54): error TS7006: Parameter 'r' implicitly has an 'any' type.
+server/routes.ts(4803,59): error TS7006: Parameter 'r' implicitly has an 'any' type.
+server/routes.ts(4827,52): error TS7006: Parameter 'resource' implicitly has an 'any' type.
+server/routes.ts(4827,62): error TS7006: Parameter 'index' implicitly has an 'any' type.
+server/routes.ts(4860,48): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+server/routes.ts(4860,53): error TS7006: Parameter 'item' implicitly has an 'any' type.
+server/routes.ts(4861,46): error TS7006: Parameter 't' implicitly has an 'any' type.
+server/routes.ts(4862,47): error TS7006: Parameter 't' implicitly has an 'any' type.
+server/routes.ts(4863,44): error TS7006: Parameter 't' implicitly has an 'any' type.
+server/routes.ts(4903,27): error TS2339: Property 'progress' does not exist on type 'PgTableWithColumns<{ name: "tasks"; schema: undefined; columns: { id: PgColumn<{ name: "id"; tableName: "tasks"; dataType: "string"; columnType: "PgUUID"; data: string; driverParam: string; notNull: true; hasDefault: true; ... 6 more ...; generated: undefined; }, {}, {}>; ... 16 more ...; updated_at: PgColumn<...>; ...'.
+Build Completed in /vercel/output [48s]
+Deploying outputs...
+Deployment completed
+Creating build cache...
+Created build cache: 24.451s
+Uploading build cache [104.52 MB]
+Build cache uploaded: 1.458s
