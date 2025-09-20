@@ -1,0 +1,84 @@
+I’m seeing a reproducible problem with the Budget API on my Replit deployment: when my frontend calls the budget create endpoint, the client receives an HTML response (starts with <!DOCTYPE) instead of the expected JSON. This causes the frontend to crash when it tries to parse response.json():
+
+Error seen (client):
+
+budgetApi.ts:25 ❌ Budget API Error:
+{
+  error: "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+  endpoint: "/api/budget-service/projects/494e4bdf-f5b2-4eb8-b5d0-093e86261766/budget"
+}
+
+ProjectBudgetManagement.tsx:292 ❌ Error creating category:
+{
+  message: "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+  stack: "SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+}
+
+
+Why I’m reaching out:
+This endpoint works on Replit when I use my old database snapshot, but my local environment receives the HTML response (and the same client code fails). I suspect either a routing/proxy change on Replit or a backend change that returns HTML (index.html / error page / login) instead of JSON for this API route.
+
+Reproduction steps
+
+Open the app on Replit (or call the endpoint from my deployed frontend).
+
+Trigger the Create Budget / Create Category action in ProjectBudgetManagement.
+
+Observe the client error shown above (network tab shows Content-Type: text/html and an HTML body).
+
+Affected endpoint
+POST /api/budget-service/projects/494e4bdf-f5b2-4eb8-b5d0-093e86261766/budget
+
+
+(Exact project id shown above.)
+
+Observed response (summary)
+
+HTTP response body begins with <!DOCTYPE (HTML).
+
+Client attempts response.json() and throws SyntaxError: Unexpected token '<'....
+
+Response Content-Type in browser network tab: text/html (not application/json).
+
+Status code may be 200 or a 3xx/4xx/5xx — I can provide exact status if helpful.
+
+Expected behavior
+
+The endpoint should return JSON (e.g. Content-Type: application/json) containing the created budget or an error object (JSON) with proper status codes (4xx/5xx). It should not return an HTML page.
+
+Things I checked / suspect
+
+The frontend may be hitting the SPA index.html (proxy or rewrite issue).
+
+The backend may be returning an HTML error page (500/404) instead of JSON.
+
+An auth middleware could be redirecting XHR calls to a login page (HTML).
+
+Vite/nginx/proxy configuration may be rewriting /api/* to the frontend.
+I can share network HAR, server logs, or the raw response body if you need them.
+
+Attachments I can provide (safe / with redactions)
+
+Browser network HAR for the failing request (includes headers, status, response snippet).
+
+Screenshot showing the environment variable names (I will redact secrets).
+
+curl output for the endpoint (sanitized).
+
+Exact client code snippet for makeRequest (budgetApi.ts) and stack trace.
+
+Sanitized curl you can run to reproduce (replace host/port/auth as needed):
+
+curl -i -X POST 'https://<your-replit-host>/api/budget-service/projects/494e4bdf-f5b2-4eb8-b5d0-093e86261766/budget' \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Test budget","amount":1000}'
+
+Request / Ask
+
+Can you check server-side routing and logs around /api/budget-service/* for requests from my deployment? Specifically: why an HTML response (index or error page) is returned for this API route.
+
+Confirm whether any recent changes to Replit’s routing, proxy, or platform default behaviors could cause API paths to be served by the static front-end.
+
+If this is a server error, please provide any stack trace or guidance on how to surface JSON error responses for API routes (so the client won’t crash).
+
+If IP / database connectivity or an auth redirect is involved, let me know and I’ll provide logs / HAR / sanitized environment values.
