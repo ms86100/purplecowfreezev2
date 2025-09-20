@@ -1,0 +1,89 @@
+That error usually means Vercel is trying to run your backend with a wrong or missing runtime config.
+
+🔍 Why this happens
+
+Your project has backend code (Express/Node).
+
+Vercel thinks it should use a “Function Runtime” but can’t detect the version.
+
+This happens if:
+
+vercel.json is misconfigured (e.g., contains runtime: "now-php" or some old setting).
+
+Your entry file doesn’t export properly for Vercel’s Node runtime.
+
+You’re mixing frontend build (Vite) and backend server in one deployment, and Vercel gets confused.
+
+✅ Step-by-Step Fix
+1. Check vercel.json
+
+Open your repo and look for a vercel.json.
+If it has anything like this:
+
+{ "runtime": "now-php" }
+
+
+👉 Delete it or replace with proper Node config:
+
+{
+  "builds": [
+    { "src": "server/index.ts", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "server/index.ts" }
+  ]
+}
+
+2. Fix your backend entry (server/index.ts)
+
+Vercel doesn’t support running app.listen(...).
+Instead, you must export your Express app:
+
+import express from "express";
+
+const app = express();
+
+app.get("/api/hello", (req, res) => {
+  res.json({ message: "Hello from Vercel!" });
+});
+
+// ❌ don't use app.listen()
+// ✅ instead export it
+export default app;
+
+
+This way Vercel can wrap your app in a serverless function.
+
+3. Adjust package.json
+
+For the backend, make sure package.json has:
+
+{
+  "scripts": {
+    "dev": "tsx server/index.ts",
+    "build": "vite build",
+    "start": "node dist/index.js"
+  }
+}
+
+
+And add "type": "module" if you’re using ES modules (import/export).
+
+4. Deploy frontend + backend separately
+
+Since you have frontend (Vite React) and backend (Express) in one repo:
+
+Frontend → Deploy from /frontend folder (builds with Vite → static).
+
+Backend → Deploy from /backend folder (serverless functions with @vercel/node).
+
+In Vercel dashboard, you can set Project Settings → Root Directory for each project.
+So you’ll have 2 Vercel projects:
+
+your-app-frontend.vercel.app
+
+your-app-backend.vercel.app
+
+Frontend can call backend using /api/... (you can set up a rewrite).
+
+✅ After fixing vercel.json and index.ts export, redeploy → the now-php@1.0.0 error will disappear.
