@@ -1,0 +1,177 @@
+2025-09-20T18:55:53.000000000Z [inf]  Starting Container
+2025-09-20T18:55:53.652819485Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T18:55:53.652824043Z [inf]  
+2025-09-20T18:55:53.652828628Z [inf]  > rest-express@1.0.0 start
+2025-09-20T18:55:53.652832981Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T18:55:53.652836771Z [inf]  
+2025-09-20T18:55:54.350826770Z [err]  file:///app/dist/index.js:707
+2025-09-20T18:55:54.350834889Z [err]    throw new Error(
+2025-09-20T18:55:54.350841985Z [err]          ^
+2025-09-20T18:55:54.350847690Z [err]  
+2025-09-20T18:55:54.350855058Z [err]  Error: DATABASE_URL must be set. Did you forget to provision a database?
+2025-09-20T18:55:54.350862572Z [err]      at file:///app/dist/index.js:707:9
+2025-09-20T18:55:54.350868691Z [err]      at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+2025-09-20T18:55:54.350874513Z [err]      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:651:26)
+2025-09-20T18:55:54.350880264Z [err]      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2025-09-20T18:55:54.350885850Z [err]  
+2025-09-20T18:55:54.350891996Z [err]  Node.js v22.19.0
+2025-09-20T18:55:55.556771197Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T18:55:55.593943686Z [inf]  
+2025-09-20T18:55:55.593948120Z [inf]  > rest-express@1.0.0 start
+2025-09-20T18:55:55.593953072Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T18:55:55.593959157Z [inf]  
+2025-09-20T18:55:56.388299697Z [err]  file:///app/dist/index.js:707
+2025-09-20T18:55:56.388303636Z [err]    throw new Error(
+2025-09-20T18:55:56.388307437Z [err]          ^
+2025-09-20T18:55:56.388312887Z [err]  
+2025-09-20T18:55:56.388318706Z [err]  Error: DATABASE_URL must be set. Did you forget to provision a database?
+2025-09-20T18:55:56.388323485Z [err]      at file:///app/dist/index.js:707:9
+2025-09-20T18:55:56.388327650Z [err]      at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+2025-09-20T18:55:56.388332089Z [err]      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:651:26)
+2025-09-20T18:55:56.388336404Z [err]      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2025-09-20T18:55:56.388340825Z [err]  
+2025-09-20T18:55:56.388344819Z [err]  Node.js v22.19.0
+2025-09-20T18:55:57.354588825Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T18:55:57.390133624Z [inf]  
+2025-09-20T18:55:57.390140336Z [inf]  > rest-express@1.0.0 start
+2025-09-20T18:55:57.390149072Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T18:55:57.390156277Z [inf]  
+2025-09-20T18:55:58.371604484Z [err]  file:///app/dist/index.js:707
+2025-09-20T18:55:58.371612525Z [err]    throw new Error(
+2025-09-20T18:55:58.371617559Z [err]          ^
+2025-09-20T18:55:58.371622288Z [err]  
+2025-09-20T18:55:58.371626639Z [err]  Error: DATABASE_URL must be set. Did you forget to provision a database?
+2025-09-20T18:55:58.371631117Z [err]      at file:///app/dist/index.js:707:9
+2025-09-20T18:55:58.371636225Z [err]      at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+2025-09-20T18:55:58.371640770Z [err]      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:651:26)
+2025-09-20T18:55:58.371645131Z [err]      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2025-09-20T18:55:58.371651406Z [err]  
+2025-09-20T18:55:58.371658298Z [err]  Node.js v22.19.0
+2025-09-20T18:55:59.328918079Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T18:55:59.353107067Z [inf]  
+2025-09-20T18:55:59.353115404Z [inf]  > rest-express@1.0.0 start
+2025-09-20T18:55:59.353119963Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T18:55:59.353124451Z [inf]  
+2025-09-20T18:56:00.065791265Z [err]  file:///app/dist/index.js:707
+2025-09-20T18:56:00.065797614Z [err]    throw new Error(
+2025-09-20T18:56:00.065805126Z [err]          ^
+2025-09-20T18:56:00.065812637Z [err]  
+2025-09-20T18:56:00.065819160Z [err]  Error: DATABASE_URL must be set. Did you forget to provision a database?
+2025-09-20T18:56:00.065825460Z [err]      at file:///app/dist/index.js:707:9
+2025-09-20T18:56:00.065831238Z [err]      at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+2025-09-20T18:56:00.065837017Z [err]      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:651:26)
+2025-09-20T18:56:00.065848513Z [err]      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2025-09-20T18:56:00.065855499Z [err]  
+2025-09-20T18:56:00.065861329Z [err]  Node.js v22.19.0
+2025-09-20T18:56:00.953231224Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T18:56:00.974306590Z [inf]  
+2025-09-20T18:56:00.974314880Z [inf]  > rest-express@1.0.0 start
+2025-09-20T18:56:00.974321807Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T18:56:00.974327083Z [inf]  
+2025-09-20T18:56:01.702620224Z [err]  file:///app/dist/index.js:707
+2025-09-20T18:56:01.702625202Z [err]    throw new Error(
+2025-09-20T18:56:01.702630322Z [err]          ^
+2025-09-20T18:56:01.702635065Z [err]  
+2025-09-20T18:56:01.702639537Z [err]  Error: DATABASE_URL must be set. Did you forget to provision a database?
+2025-09-20T18:56:01.702646476Z [err]      at file:///app/dist/index.js:707:9
+2025-09-20T18:56:01.702650262Z [err]      at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+2025-09-20T18:56:01.702654635Z [err]      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:651:26)
+2025-09-20T18:56:01.702658670Z [err]      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2025-09-20T18:56:01.702662538Z [err]  
+2025-09-20T18:56:01.702668848Z [err]  Node.js v22.19.0
+2025-09-20T18:56:02.580936350Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T18:56:02.593057000Z [inf]  
+2025-09-20T18:56:02.593066333Z [inf]  > rest-express@1.0.0 start
+2025-09-20T18:56:02.593073595Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T18:56:02.593080603Z [inf]  
+2025-09-20T18:56:03.291378415Z [err]  file:///app/dist/index.js:707
+2025-09-20T18:56:03.291383880Z [err]    throw new Error(
+2025-09-20T18:56:03.291388052Z [err]          ^
+2025-09-20T18:56:03.291393060Z [err]  
+2025-09-20T18:56:03.291397827Z [err]  Error: DATABASE_URL must be set. Did you forget to provision a database?
+2025-09-20T18:56:03.291401934Z [err]      at file:///app/dist/index.js:707:9
+2025-09-20T18:56:03.291405537Z [err]      at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+2025-09-20T18:56:03.291409594Z [err]      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:651:26)
+2025-09-20T18:56:03.291414407Z [err]      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2025-09-20T18:56:03.291418061Z [err]  
+2025-09-20T18:56:03.291423259Z [err]  Node.js v22.19.0
+2025-09-20T18:56:04.241448176Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T18:56:04.259470584Z [inf]  
+2025-09-20T18:56:04.259481742Z [inf]  > rest-express@1.0.0 start
+2025-09-20T18:56:04.259497629Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T18:56:04.259504913Z [inf]  
+2025-09-20T18:56:04.978561552Z [err]  file:///app/dist/index.js:707
+2025-09-20T18:56:04.978566165Z [err]    throw new Error(
+2025-09-20T18:56:04.978570354Z [err]          ^
+2025-09-20T18:56:04.978574898Z [err]  
+2025-09-20T18:56:04.978579875Z [err]  Error: DATABASE_URL must be set. Did you forget to provision a database?
+2025-09-20T18:56:04.978584508Z [err]      at file:///app/dist/index.js:707:9
+2025-09-20T18:56:04.978588625Z [err]      at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+2025-09-20T18:56:04.978601234Z [err]      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:651:26)
+2025-09-20T18:56:04.978606083Z [err]      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2025-09-20T18:56:04.978610282Z [err]  
+2025-09-20T18:56:04.978614860Z [err]  Node.js v22.19.0
+2025-09-20T18:56:05.862311388Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T18:56:05.897986089Z [inf]  
+2025-09-20T18:56:05.897990633Z [inf]  > rest-express@1.0.0 start
+2025-09-20T18:56:05.897995642Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T18:56:05.898000312Z [inf]  
+2025-09-20T18:56:06.581381415Z [err]  file:///app/dist/index.js:707
+2025-09-20T18:56:06.581387479Z [err]    throw new Error(
+2025-09-20T18:56:06.581392506Z [err]          ^
+2025-09-20T18:56:06.581397529Z [err]  
+2025-09-20T18:56:06.581406232Z [err]  Error: DATABASE_URL must be set. Did you forget to provision a database?
+2025-09-20T18:56:06.581415343Z [err]      at file:///app/dist/index.js:707:9
+2025-09-20T18:56:06.581420875Z [err]      at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+2025-09-20T18:56:06.581429975Z [err]      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:651:26)
+2025-09-20T18:56:06.581437051Z [err]      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2025-09-20T18:56:06.581440915Z [err]  
+2025-09-20T18:56:06.581445095Z [err]  Node.js v22.19.0
+2025-09-20T18:56:07.489862618Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T18:56:07.516497608Z [inf]  
+2025-09-20T18:56:07.516504645Z [inf]  > rest-express@1.0.0 start
+2025-09-20T18:56:07.516509706Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T18:56:07.516515173Z [inf]  
+2025-09-20T18:56:08.465999497Z [err]  file:///app/dist/index.js:707
+2025-09-20T18:56:08.466005975Z [err]    throw new Error(
+2025-09-20T18:56:08.466035231Z [err]          ^
+2025-09-20T18:56:08.466040973Z [err]  
+2025-09-20T18:56:08.466045888Z [err]  Error: DATABASE_URL must be set. Did you forget to provision a database?
+2025-09-20T18:56:08.466050282Z [err]      at file:///app/dist/index.js:707:9
+2025-09-20T18:56:08.466054396Z [err]      at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+2025-09-20T18:56:08.466059302Z [err]      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:651:26)
+2025-09-20T18:56:08.466064614Z [err]      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2025-09-20T18:56:08.466069311Z [err]  
+2025-09-20T18:56:08.466073857Z [err]  Node.js v22.19.0
+2025-09-20T18:56:09.366224865Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T18:56:09.395981897Z [inf]  
+2025-09-20T18:56:09.395988074Z [inf]  > rest-express@1.0.0 start
+2025-09-20T18:56:09.395996037Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T18:56:09.396002886Z [inf]  
+2025-09-20T18:56:10.083450748Z [err]  file:///app/dist/index.js:707
+2025-09-20T18:56:10.083458130Z [err]    throw new Error(
+2025-09-20T18:56:10.083465187Z [err]          ^
+2025-09-20T18:56:10.083472354Z [err]  
+2025-09-20T18:56:10.083478909Z [err]  Error: DATABASE_URL must be set. Did you forget to provision a database?
+2025-09-20T18:56:10.083484908Z [err]      at file:///app/dist/index.js:707:9
+2025-09-20T18:56:10.083491005Z [err]      at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+2025-09-20T18:56:10.083497327Z [err]      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:651:26)
+2025-09-20T18:56:10.083503292Z [err]      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2025-09-20T18:56:10.083512344Z [err]  
+2025-09-20T18:56:10.083518859Z [err]  Node.js v22.19.0
+2025-09-20T18:56:11.034952765Z [err]  npm warn config production Use `--omit=dev` instead.
+2025-09-20T18:56:11.056620329Z [inf]  
+2025-09-20T18:56:11.056628673Z [inf]  > rest-express@1.0.0 start
+2025-09-20T18:56:11.056634930Z [inf]  > cross-env NODE_ENV=production node dist/index.js
+2025-09-20T18:56:11.056643217Z [inf]  
+2025-09-20T18:56:11.793663977Z [err]  file:///app/dist/index.js:707
+2025-09-20T18:56:11.793670386Z [err]    throw new Error(
+2025-09-20T18:56:11.793676635Z [err]          ^
+2025-09-20T18:56:11.793683100Z [err]  
+2025-09-20T18:56:11.793708590Z [err]  Error: DATABASE_URL must be set. Did you forget to provision a database?
+2025-09-20T18:56:11.793715781Z [err]      at file:///app/dist/index.js:707:9
+2025-09-20T18:56:11.793722028Z [err]      at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+2025-09-20T18:56:11.793727595Z [err]      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:651:26)
+2025-09-20T18:56:11.793734297Z [err]      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2025-09-20T18:56:11.793739822Z [err]  
+2025-09-20T18:56:11.793747424Z [err]  Node.js v22.19.0
