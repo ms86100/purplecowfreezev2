@@ -102,7 +102,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
   const [isTestingConnection, setIsTestingConnection] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'success' | 'error' | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
-  const [formData, setFormData] = useState({
+  const [jiraConfig, setJiraConfig] = useState({
     jira_base_url: '',
     jira_email: '',
     jira_api_token: '',
@@ -348,47 +348,59 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
 
   // Import from Jira
   const handleImportFromJira = async () => {
-    console.log("=== FRONTEND IMPORT START ===");
-    console.log("Project ID:", projectId);
-    console.log("Token exists:", !!localStorage.getItem('token'));
-    
+    if (!integration) {
+      toast({
+        title: "Configuration Required",
+        description: "Please configure Jira integration first",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsSyncing(true);
     try {
+      const token = getAuthToken();
+      if (!token) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to sync",
+          variant: "destructive"
+        });
+        return;
+      }
+      
       const response = await fetch(`/api/jira-service/projects/${projectId}/import-from-jira`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-          'Content-Type': 'application/json'
+          'Authorization': `Bearer ${token}`
         }
       });
-
-      console.log("Response status:", response.status, response.statusText);
-      
       const result = await response.json();
-      console.log("Response data:", result);
       
-      if (!result.success) {
-        console.error("Import failed with error:", result.error);
-        throw new Error(result.error || 'Failed to import from Jira');
+      if (result.success) {
+        const { imported, skipped, total } = result.data;
+        toast({
+          title: "Import Successful",
+          description: `Imported ${imported} tasks from Jira (${skipped} already existed). Total: ${total} issues found.`
+        });
+        fetchSyncHistory();
+        fetchIntegration();
+        fetchBacklogItems();
+      } else {
+        toast({
+          title: "Import Failed",
+          description: result.error || "Failed to import from Jira",
+          variant: "destructive"
+        });
       }
-
+    } catch (error) {
       toast({
-        title: 'Import Successful',
-        description: `Imported ${result.data.imported} tasks from Jira`
+        title: "Import Error",
+        description: "Failed to import tasks from Jira",
+        variant: "destructive"
       });
-
-      fetchBacklogItems(); // Refresh the list
-    } catch (error: any) {
-      console.error('Import error:', error);
-      console.error('Error details:', {
-        message: error.message,
-        type: typeof error
-      });
-      
-      toast({
-        title: 'Import Failed',
-        description: error.message,
-        variant: 'destructive'
-      });
+    } finally {
+      setIsSyncing(false);
     }
   };
 
@@ -405,18 +417,38 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
   };
 
   const handleExportToJira = async () => {
+    if (!integration) {
+      toast({
+        title: "Configuration Required",
+        description: "Please configure Jira integration first",
+        variant: "destructive"
+      });
+      return;
+    }
+
     if (selectedItems.size === 0) return;
 
+    setIsSyncing(true);
     setIsExporting(true);
     setExportProgress([]);
 
     try {
+      const token = getAuthToken();
+      if (!token) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to sync",
+          variant: "destructive"
+        });
+        return;
+      }
+      
       const selectedItemsArray = Array.from(selectedItems);
       
       const response = await fetch(`/api/jira-service/projects/${projectId}/bulk-export-to-jira`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -426,34 +458,37 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
 
       const result = await response.json();
       
-      if (!result.success) {
-        throw new Error(result.error || 'Failed to export to Jira');
+      if (result.success) {
+        setExportProgress(result.data.results || []);
+        
+        toast({
+          title: 'Export Complete',
+          description: `${result.data.succeeded} items exported successfully, ${result.data.failed} failed`
+        });
+
+        fetchSyncHistory();
+        fetchBacklogItems();
+        setSelectedItems(new Set());
+        
+        setTimeout(() => {
+          setShowExportDialog(false);
+          setExportProgress([]);
+        }, 3000);
+      } else {
+        toast({
+          title: 'Export Failed',
+          description: result.error || 'Failed to export to Jira',
+          variant: 'destructive'
+        });
       }
-
-      setExportProgress(result.data.results || []);
-      
-      toast({
-        title: 'Export Complete',
-        description: `${result.data.succeeded} items exported successfully, ${result.data.failed} failed`
-      });
-
-      // Refresh backlog items and clear selection
-      fetchBacklogItems();
-      setSelectedItems(new Set());
-      
-      // Close dialog after a delay
-      setTimeout(() => {
-        setShowExportDialog(false);
-        setExportProgress([]);
-      }, 3000);
-
     } catch (error: any) {
       toast({
         title: 'Export Failed',
-        description: error.message,
+        description: 'Failed to export tasks to Jira',
         variant: 'destructive'
       });
     } finally {
+      setIsSyncing(false);
       setIsExporting(false);
     }
   };
@@ -493,7 +528,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
       if (result.success) {
         setIntegration(result.data);
         if (result.data) {
-          setFormData({
+          setJiraConfig({
             jira_base_url: result.data.jira_base_url || '',
             jira_email: result.data.jira_email || '',
             jira_api_token: '', // Never populate API token for security
@@ -585,7 +620,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
   };
 
   const saveConfiguration = async () => {
-    if (!formData.jira_base_url || !formData.jira_email || !formData.jira_api_token || !formData.jira_project_key) {
+    if (!jiraConfig.jira_base_url || !jiraConfig.jira_email || !jiraConfig.jira_api_token || !jiraConfig.jira_project_key) {
       toast({
         title: "Missing Fields",
         description: "Please fill in all required fields",
@@ -611,7 +646,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(jiraConfig)
       });
       const result = await response.json();
       
@@ -743,8 +778,8 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                     <Label htmlFor="jira_base_url">Jira Base URL *</Label>
                     <Input
                       id="jira_base_url"
-                      value={formData.jira_base_url}
-                      onChange={(e) => setFormData(prev => ({ ...prev, jira_base_url: e.target.value }))}
+                      value={jiraConfig.jira_base_url}
+                      onChange={(e) => setJiraConfig(prev => ({ ...prev, jira_base_url: e.target.value }))}
                       placeholder="https://yourcompany.atlassian.net"
                       data-testid="input-jira-url"
                     />
@@ -753,8 +788,8 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                     <Label htmlFor="jira_project_key">Project Key *</Label>
                     <Input
                       id="jira_project_key"
-                      value={formData.jira_project_key}
-                      onChange={(e) => setFormData(prev => ({ ...prev, jira_project_key: e.target.value }))}
+                      value={jiraConfig.jira_project_key}
+                      onChange={(e) => setJiraConfig(prev => ({ ...prev, jira_project_key: e.target.value }))}
                       placeholder="PROJ"
                       data-testid="input-project-key"
                     />
@@ -766,8 +801,8 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                   <Input
                     id="jira_email"
                     type="email"
-                    value={formData.jira_email}
-                    onChange={(e) => setFormData(prev => ({ ...prev, jira_email: e.target.value }))}
+                    value={jiraConfig.jira_email}
+                    onChange={(e) => setJiraConfig(prev => ({ ...prev, jira_email: e.target.value }))}
                     placeholder="your-email@company.com"
                     data-testid="input-jira-email"
                   />
@@ -778,8 +813,8 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                   <Input
                     id="jira_api_token"
                     type="password"
-                    value={formData.jira_api_token}
-                    onChange={(e) => setFormData(prev => ({ ...prev, jira_api_token: e.target.value }))}
+                    value={jiraConfig.jira_api_token}
+                    onChange={(e) => setJiraConfig(prev => ({ ...prev, jira_api_token: e.target.value }))}
                     placeholder="Your Jira API token"
                     data-testid="input-api-token"
                   />
