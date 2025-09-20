@@ -73,6 +73,11 @@ export default {
         'airbus-secondary-dark': 'hsl(var(--secondary-hover))',
         'airbus-light': 'hsl(var(--brand-light))',
       },
+      backgroundImage: {
+        'gradient-primary': 'var(--gradient-primary)',
+        'gradient-card': 'var(--gradient-card)',
+        'gradient-hero': 'var(--gradient-hero)',
+      },
       fontFamily: {
         sans: ["var(--font-sans)"],
         serif: ["var(--font-serif)"],
