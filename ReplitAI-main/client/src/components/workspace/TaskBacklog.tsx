@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, ArrowRight, Calendar, User, Download, Upload, CheckSquare, Square } from 'lucide-react';
+import { Plus, Edit2, Trash2, ArrowRight, Calendar, User, Download, Upload, CheckSquare, Square, Settings, ExternalLink, CheckCircle, XCircle, Clock, AlertTriangle, RefreshCw, Link, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +9,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { SimpleSelect, SimpleSelectItem } from '@/components/ui/simple-select';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Separator } from '@/components/ui/separator';
 import { apiClient } from '@/services/api';
 import { useApiAuth } from '@/hooks/useApiAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -44,6 +48,29 @@ interface Milestone {
   status: string;
 }
 
+interface JiraIntegration {
+  id: string;
+  project_id: string;
+  jira_base_url: string;
+  jira_email: string;
+  jira_project_key: string;
+  enabled: boolean;
+  sync_enabled: boolean;
+  auto_sync: boolean;
+  last_sync: string | null;
+  created_at: string;
+}
+
+interface JiraSyncHistory {
+  id: string;
+  jira_issue_key: string | null;
+  sync_direction: string;
+  operation: string;
+  status: string;
+  error_message: string | null;
+  created_at: string;
+}
+
 const priorityOptions = [
   { value: 'low', label: 'Low' },
   { value: 'medium', label: 'Medium' },
@@ -68,6 +95,20 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
   const [isExporting, setIsExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<any[]>([]);
   
+  // Jira Integration State
+  const [integration, setIntegration] = useState<JiraIntegration | null>(null);
+  const [syncHistory, setSyncHistory] = useState<JiraSyncHistory[]>([]);
+  const [isConfigOpen, setIsConfigOpen] = useState(false);
+  const [isTestingConnection, setIsTestingConnection] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState<'success' | 'error' | null>(null);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [formData, setFormData] = useState({
+    jira_base_url: '',
+    jira_email: '',
+    jira_api_token: '',
+    jira_project_key: ''
+  });
+  
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -82,6 +123,8 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
     fetchBacklogItems();
     fetchStakeholders();
     fetchMilestones();
+    fetchIntegration();
+    fetchSyncHistory();
   }, [projectId]);
 
   const fetchBacklogItems = async () => {
@@ -419,6 +462,239 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
     return backlogItems.filter(item => selectedItems.has(item.id));
   };
 
+  // Helper to get auth token from localStorage
+  const getAuthToken = (): string | null => {
+    try {
+      const storedAuth = localStorage.getItem('auth_session') || localStorage.getItem('app_session');
+      if (storedAuth) {
+        const session = JSON.parse(storedAuth);
+        return session?.access_token || session?.token || session?.accessToken || null;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
+  const fetchIntegration = async () => {
+    try {
+      const token = getAuthToken();
+      if (!token) {
+        return;
+      }
+      
+      const response = await fetch(`/api/jira-service/projects/${projectId}/integration`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const result = await response.json();
+      
+      if (result.success) {
+        setIntegration(result.data);
+        if (result.data) {
+          setFormData({
+            jira_base_url: result.data.jira_base_url || '',
+            jira_email: result.data.jira_email || '',
+            jira_api_token: '', // Never populate API token for security
+            jira_project_key: result.data.jira_project_key || ''
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching Jira integration:', error);
+    }
+  };
+
+  const fetchSyncHistory = async () => {
+    try {
+      const token = getAuthToken();
+      if (!token) return;
+      
+      const response = await fetch(`/api/jira-service/projects/${projectId}/sync-history`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const result = await response.json();
+      
+      if (result.success) {
+        setSyncHistory(result.data || []);
+      }
+    } catch (error) {
+      console.error('Error fetching sync history:', error);
+    }
+  };
+
+  const testConnection = async () => {
+    if (!integration) {
+      toast({
+        title: "Configuration Required",
+        description: "Please configure Jira integration first",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsTestingConnection(true);
+    setConnectionStatus(null);
+
+    try {
+      const token = getAuthToken();
+      if (!token) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to test the connection",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      const response = await fetch(`/api/jira-service/projects/${projectId}/test-connection`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const result = await response.json();
+      
+      if (result.success) {
+        setConnectionStatus('success');
+        toast({
+          title: "Connection Successful",
+          description: "Jira connection is working properly"
+        });
+      } else {
+        setConnectionStatus('error');
+        toast({
+          title: "Connection Failed", 
+          description: result.error || "Unable to connect to Jira",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      setConnectionStatus('error');
+      toast({
+        title: "Connection Error",
+        description: "Failed to test Jira connection",
+        variant: "destructive"
+      });
+    } finally {
+      setIsTestingConnection(false);
+    }
+  };
+
+  const saveConfiguration = async () => {
+    if (!formData.jira_base_url || !formData.jira_email || !formData.jira_api_token || !formData.jira_project_key) {
+      toast({
+        title: "Missing Fields",
+        description: "Please fill in all required fields",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const token = getAuthToken();
+      if (!token) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to save configuration",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      const response = await fetch(`/api/jira-service/projects/${projectId}/integration`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(formData)
+      });
+      const result = await response.json();
+      
+      if (result.success) {
+        toast({
+          title: "Configuration Saved",
+          description: "Jira integration has been configured successfully"
+        });
+        setIsConfigOpen(false);
+        fetchIntegration();
+      } else {
+        toast({
+          title: "Configuration Failed",
+          description: result.error || "Failed to save configuration",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to save Jira configuration",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleFullSync = async () => {
+    if (!integration) {
+      toast({
+        title: "Configuration Required",
+        description: "Please configure Jira integration first",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsSyncing(true);
+    try {
+      const token = getAuthToken();
+      if (!token) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to sync",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      const response = await fetch(`/api/jira-service/projects/${projectId}/full-sync`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const result = await response.json();
+      
+      if (result.success) {
+        const { import: importData, export: exportData } = result.data;
+        toast({
+          title: "Full Sync Successful",
+          description: `Imported ${importData.imported} tasks from Jira and exported ${exportData.exported} tasks to Jira.`
+        });
+        fetchSyncHistory();
+        fetchIntegration();
+        fetchBacklogItems(); // Refresh backlog
+      } else {
+        toast({
+          title: "Full Sync Failed",
+          description: result.error || "Failed to perform full sync",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Sync Error",
+        description: "Failed to perform full synchronization",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   const filteredBacklogItems = backlogItems.filter(item =>
     item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     item.description?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -432,30 +708,94 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
           <p className="text-muted-foreground">Manage your project backlog and move items to milestones</p>
         </div>
         <div className="flex items-center gap-2">
-          {/* Sync Operations */}
-          <div className="flex items-center gap-1 mr-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleImportFromJira}
-              title="Import tasks from Jira project"
-              data-testid="button-import-from-jira"
-            >
-              <Download className="h-4 w-4 mr-1" />
-              Import from Jira
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={openExportDialog}
-              disabled={selectedItems.size === 0}
-              title="Export selected tasks to Jira"
-              data-testid="button-export-to-jira"
-            >
-              <Upload className="h-4 w-4 mr-1" />
-              Export to Jira ({selectedItems.size})
-            </Button>
-          </div>
+          {/* Jira Configuration */}
+          <Dialog open={isConfigOpen} onOpenChange={setIsConfigOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm" data-testid="button-configure-jira">
+                <Settings className="h-4 w-4 mr-2" />
+                Configure Jira
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Configure Jira Integration</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <Alert>
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertDescription>
+                    You'll need to generate a Jira API token from your Atlassian account settings. 
+                    Visit{' '}
+                    <a 
+                      href="https://id.atlassian.com/manage-profile/security/api-tokens" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-primary underline"
+                    >
+                      Atlassian API Tokens
+                    </a>
+                    {' '}to create one.
+                  </AlertDescription>
+                </Alert>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="jira_base_url">Jira Base URL *</Label>
+                    <Input
+                      id="jira_base_url"
+                      value={formData.jira_base_url}
+                      onChange={(e) => setFormData(prev => ({ ...prev, jira_base_url: e.target.value }))}
+                      placeholder="https://yourcompany.atlassian.net"
+                      data-testid="input-jira-url"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="jira_project_key">Project Key *</Label>
+                    <Input
+                      id="jira_project_key"
+                      value={formData.jira_project_key}
+                      onChange={(e) => setFormData(prev => ({ ...prev, jira_project_key: e.target.value }))}
+                      placeholder="PROJ"
+                      data-testid="input-project-key"
+                    />
+                  </div>
+                </div>
+                
+                <div>
+                  <Label htmlFor="jira_email">Email *</Label>
+                  <Input
+                    id="jira_email"
+                    type="email"
+                    value={formData.jira_email}
+                    onChange={(e) => setFormData(prev => ({ ...prev, jira_email: e.target.value }))}
+                    placeholder="your-email@company.com"
+                    data-testid="input-jira-email"
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="jira_api_token">API Token *</Label>
+                  <Input
+                    id="jira_api_token"
+                    type="password"
+                    value={formData.jira_api_token}
+                    onChange={(e) => setFormData(prev => ({ ...prev, jira_api_token: e.target.value }))}
+                    placeholder="Your Jira API token"
+                    data-testid="input-api-token"
+                  />
+                </div>
+                
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => setIsConfigOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button onClick={saveConfiguration} data-testid="button-save-config">
+                    Save Configuration
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
           <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
             <DialogTrigger asChild>
             <Button onClick={() => setShowAddDialog(true)}>
@@ -540,6 +880,230 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         </div>
       </div>
 
+      {/* Jira Integration Section */}
+      {!integration ? (
+        <Card>
+          <CardContent className="text-center py-8">
+            <Link className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <h3 className="text-lg font-semibold mb-2">No Jira Integration</h3>
+            <p className="text-muted-foreground mb-4">
+              Configure Jira integration to enable bi-directional task synchronization
+            </p>
+            <Button onClick={() => setIsConfigOpen(true)} data-testid="button-setup-jira">
+              Set up Jira Integration
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card data-testid="card-jira-sync">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Link className="h-5 w-5" />
+              Jira Task Sync
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Tabs defaultValue="status" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="status">Status</TabsTrigger>
+                <TabsTrigger value="history">Sync History</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="status" className="space-y-4">
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      {connectionStatus === 'success' ? (
+                        <CheckCircle className="h-5 w-5 text-green-500" />
+                      ) : connectionStatus === 'error' ? (
+                        <XCircle className="h-5 w-5 text-red-500" />
+                      ) : (
+                        <Clock className="h-5 w-5 text-gray-400" />
+                      )}
+                      <div>
+                        <p className="font-medium">{integration.jira_project_key}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {integration.jira_base_url}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => window.open(`${integration.jira_base_url}/browse/${integration.jira_project_key}`, '_blank')}
+                      data-testid="button-open-jira"
+                    >
+                      <ExternalLink className="h-4 w-4 mr-2" />
+                      Open in Jira
+                    </Button>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={testConnection}
+                    disabled={isTestingConnection}
+                    data-testid="button-test-connection"
+                  >
+                    {isTestingConnection ? (
+                      <>
+                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                        Testing...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        Test Connection
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <Label>Sync Enabled</Label>
+                      <Switch
+                        checked={integration.sync_enabled}
+                        disabled
+                        data-testid="switch-sync-enabled"
+                      />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Allow tasks to be synchronized with Jira
+                    </p>
+                  </div>
+                  
+                  <div className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <Label>Auto Sync</Label>
+                      <Switch
+                        checked={integration.auto_sync}
+                        disabled
+                        data-testid="switch-auto-sync"
+                      />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Automatically sync changes to Jira
+                    </p>
+                  </div>
+                </div>
+
+                {/* Sync Operations */}
+                <div className="space-y-3">
+                  <Separator />
+                  <h3 className="font-medium text-sm">Sync Operations</h3>
+                  <div className="grid grid-cols-3 gap-3">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleImportFromJira}
+                      disabled={isSyncing}
+                      className="flex-1"
+                      data-testid="button-import-from-jira"
+                    >
+                      {isSyncing ? (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                          Syncing...
+                        </>
+                      ) : (
+                        <>
+                          <Download className="h-4 w-4 mr-2" />
+                          Import from Jira
+                        </>
+                      )}
+                    </Button>
+                    
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={openExportDialog}
+                      disabled={isSyncing || selectedItems.size === 0}
+                      className="flex-1"
+                      data-testid="button-export-to-jira"
+                    >
+                      {isSyncing ? (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                          Syncing...
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="h-4 w-4 mr-2" />
+                          Export to Jira ({selectedItems.size})
+                        </>
+                      )}
+                    </Button>
+                    
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleFullSync}
+                      disabled={isSyncing}
+                      className="flex-1"
+                      data-testid="button-full-sync"
+                    >
+                      {isSyncing ? (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                          Syncing...
+                        </>
+                      ) : (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2" />
+                          Full Sync
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="history" className="space-y-4">
+                <div className="space-y-2">
+                  {syncHistory.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <History className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                      <p>No sync history available</p>
+                    </div>
+                  ) : (
+                    syncHistory.map((item) => (
+                      <div key={item.id} className="flex items-center justify-between p-3 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          {item.status === 'success' ? (
+                            <CheckCircle className="h-4 w-4 text-green-500" />
+                          ) : (
+                            <XCircle className="h-4 w-4 text-red-500" />
+                          )}
+                          <div>
+                            <p className="text-sm font-medium">
+                              {item.operation} {item.sync_direction}
+                            </p>
+                            {item.jira_issue_key && (
+                              <p className="text-xs text-muted-foreground">
+                                Issue: {item.jira_issue_key}
+                              </p>
+                            )}
+                            {item.error_message && (
+                              <p className="text-xs text-red-500">
+                                Error: {item.error_message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(item.created_at).toLocaleString()}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Search */}
       <div className="flex items-center gap-4">
         <Input
@@ -548,6 +1112,28 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-sm"
         />
+        {integration && (
+          <div className="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => selectAllItems()}
+              className="mr-2"
+            >
+              {selectedItems.size === filteredBacklogItems.length && filteredBacklogItems.length > 0 ? (
+                <>
+                  <Square className="h-4 w-4 mr-1" />
+                  Deselect All
+                </>
+              ) : (
+                <>
+                  <CheckSquare className="h-4 w-4 mr-1" />
+                  Select All
+                </>
+              )}
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="grid gap-4">
@@ -555,8 +1141,23 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
           <Card key={item.id}>
             <CardHeader>
               <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <CardTitle className="text-lg">{item.title}</CardTitle>
+                <div className="flex items-start gap-3 flex-1">
+                  {integration && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => toggleSelectItem(item.id)}
+                      className="mt-1 p-1 h-6 w-6"
+                    >
+                      {selectedItems.has(item.id) ? (
+                        <CheckSquare className="h-4 w-4" />
+                      ) : (
+                        <Square className="h-4 w-4" />
+                      )}
+                    </Button>
+                  )}
+                  <div className="flex-1">
+                    <CardTitle className="text-lg">{item.title}</CardTitle>
                   {item.description && (
                     <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
                   )}
@@ -582,6 +1183,7 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                         {getStakeholderName(item.owner_id)}
                       </div>
                     )}
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
