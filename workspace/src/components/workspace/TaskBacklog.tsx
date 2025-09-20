@@ -550,7 +550,15 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
       }
       
       console.log("Token exists:", !!token);
+      console.log("Token value (first 20 chars):", token ? token.substring(0, 20) + "..." : "null");
       console.log("All localStorage keys:", Object.keys(localStorage));
+      
+      // Debug: Show what's in each localStorage key
+      const keys = Object.keys(localStorage);
+      keys.forEach(key => {
+        const value = localStorage.getItem(key);
+        console.log(`localStorage['${key}']:`, value ? (value.length > 100 ? value.substring(0, 100) + "..." : value) : "null");
+      });
       
       if (!token) {
         toast({
