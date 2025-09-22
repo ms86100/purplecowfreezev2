@@ -189,13 +189,8 @@ export function RetrospectiveView({ projectId }: RetrospectiveViewProps) {
     try {
       const response = await apiClient.getRetrospectives(projectId);
       
-      if (response.success) {
-        const data = Array.isArray(response.data) 
-          ? response.data 
-          : (response.data && typeof response.data === 'object' && 'retrospectives' in response.data)
-            ? (response.data as any).retrospectives || []
-            : [];
-        
+      if (response.success && response.data) {
+        const data = Array.isArray(response.data) ? response.data : [];
         setRetrospectives(data);
       } else {
         console.error('❌ Error fetching retrospectives:', response.error);

@@ -245,33 +245,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async (): Promise<void> => {
+    // Immediately clear local state to prevent multiple clicks
+    setSession(null);
+    setUser(null);
+    setUserRole(null);
+    cleanupAuthState();
+    
     try {
       // Use API service for logout
-      try {
-        await apiClient.logout();
-      } catch (err) {
-        console.log('API logout failed, continuing with cleanup');
-      }
+      await apiClient.logout().catch(() => {});
       
       // Sign out from Supabase client as well
       try {
         const { supabase } = await import('@/integrations/supabase/client');
         await supabase.auth.signOut();
       } catch (err) {
-        console.log('Supabase logout failed, continuing with cleanup');
+        // Ignore Supabase errors
       }
-      
-      // Clean up local state
-      setSession(null);
-      setUser(null);
-      setUserRole(null);
-      
-      // Clean up auth state
-      cleanupAuthState();
     } catch (error) {
-      console.error('Sign out error:', error);
-      // Force cleanup even if there's an error
-      cleanupAuthState();
+      // Ignore all errors since state is already cleared
     }
   };
 
