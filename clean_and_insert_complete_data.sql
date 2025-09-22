@@ -61,7 +61,7 @@ INSERT INTO public.team_definitions (id, team_id, stakeholder_id, default_availa
 
 -- ======================================================================
 -- SCRIPT COMPLETE - ALL DATA INSERTED
--- Total Users: 13 (all with password: password)
+-- Total Users: 13 (all with password: password123)
 -- Total Projects: 6 Airbus projects
 -- Total Tasks: 63 tasks with assignments
 -- Total Stakeholders: 34 stakeholders
