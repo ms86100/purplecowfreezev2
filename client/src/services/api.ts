@@ -463,9 +463,20 @@ class ApiClient {
     targetDate?: string;
     sourceType?: string;
   }): Promise<ApiResponse<{ message: string; item: any }>> {
+    // Map frontend camelCase to backend snake_case for consistency
+    const payload = {
+      title: data.title,
+      description: data.description,
+      priority: data.priority,
+      status: data.status,
+      owner_id: data.ownerId, // Backend expects snake_case
+      target_date: data.targetDate, // Backend expects snake_case
+      source_type: data.sourceType // Backend expects snake_case
+    };
+    
     return this.makeRequest(`/backlog-service/projects/${projectId}/backlog`, {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
     });
   }
 
@@ -477,9 +488,19 @@ class ApiClient {
     ownerId?: string;
     targetDate?: string;
   }): Promise<ApiResponse<{ message: string; item: any }>> {
+    // Map frontend camelCase to backend snake_case for consistency
+    const payload = {
+      title: data.title,
+      description: data.description,
+      priority: data.priority,
+      status: data.status,
+      owner_id: data.ownerId, // Backend expects snake_case
+      target_date: data.targetDate // Backend expects snake_case
+    };
+    
     return this.makeRequest(`/backlog-service/projects/${projectId}/backlog/${itemId}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
     });
   }
 
