@@ -3146,6 +3146,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Budget service - Update budget category
+  app.put("/api/budget-service/projects/:projectId/categories/:categoryId", async (req, res) => {
+    try {
+      const categoryId = req.params.categoryId;
+      const { name, planned_amount, budget_type_id } = req.body;
+      
+      await db.update(budgetCategories)
+        .set({
+          name,
+          planned_amount,
+          budget_type_id,
+          updated_at: new Date()
+        })
+        .where(eq(budgetCategories.id, categoryId));
+      
+      res.json({
+        success: true,
+        data: { message: "Category updated successfully" }
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to update budget category" 
+      });
+    }
+  });
+
   // Budget service - Delete budget category
   app.delete("/api/budget-service/projects/:projectId/categories/:categoryId", async (req, res) => {
     try {
