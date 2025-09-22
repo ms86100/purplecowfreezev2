@@ -216,7 +216,7 @@ const ProjectsList = () => {
         
         <Button 
           className="bg-white/20 hover:bg-white/30 text-white border-white/30 backdrop-blur-sm mr-3"
-          onClick={() => setLocation('/project/wizard')}
+          onClick={() => setLocation('/create-project')}
         >
           <Plus className="h-4 w-4 mr-2" />
           Create New Project
@@ -266,7 +266,7 @@ const ProjectsList = () => {
                   <p className="text-muted-foreground text-center mb-6 max-w-md">
                     {searchQuery ? 'No projects match your search criteria.' : 'Get started by creating your first project to organize your team\'s work'}
                   </p>
-                  <Button onClick={() => setLocation('/project/wizard')} className="airbus-btn-primary">
+                  <Button onClick={() => setLocation('/create-project')} className="airbus-btn-primary">
                     <Plus className="h-4 w-4 mr-2" />
                     Create Project
                   </Button>
