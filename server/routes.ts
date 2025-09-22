@@ -1624,13 +1624,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/backlog-service/projects/:projectId/backlog", async (req, res) => {
     try {
       const projectId = req.params.projectId;
-      const backlogData = insertTaskBacklogSchema.parse({
-        ...req.body,
-        project_id: projectId,
+      
+      // Map frontend camelCase to backend snake_case
+      const payload = {
+        title: req.body.title,
+        description: req.body.description,
+        priority: req.body.priority || 'medium',
         status: req.body.status || 'backlog',
+        owner_id: req.body.ownerId || req.body.owner_id, // Support both formats
+        target_date: req.body.targetDate || req.body.target_date, // Support both formats
+        source_type: req.body.sourceType || req.body.source_type || 'manual', // Support both formats
+        source_id: req.body.sourceId || req.body.source_id,
+        project_id: projectId,
         created_by: "6dc39f1e-2af3-4b78-8488-317d90f4f538"
+      };
+      
+      // Remove undefined values to prevent schema validation issues
+      Object.keys(payload).forEach(key => {
+        if (payload[key] === undefined) {
+          delete payload[key];
+        }
       });
       
+      const backlogData = insertTaskBacklogSchema.parse(payload);
       const newBacklogItem = await db.insert(taskBacklog).values(backlogData).returning();
       
       res.json({
@@ -1641,6 +1657,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false,
         error: error instanceof Error ? error.message : "Failed to create backlog item" 
+      });
+    }
+  });
+
+  // Backlog service - Update backlog item
+  app.put("/api/backlog-service/projects/:projectId/backlog/:itemId", async (req, res) => {
+    try {
+      const projectId = req.params.projectId;
+      const itemId = req.params.itemId;
+      
+      // Map frontend camelCase to backend snake_case
+      const payload = {
+        title: req.body.title,
+        description: req.body.description,
+        priority: req.body.priority,
+        status: req.body.status,
+        owner_id: req.body.ownerId || req.body.owner_id, // Support both formats
+        target_date: req.body.targetDate || req.body.target_date, // Support both formats
+        source_type: req.body.sourceType || req.body.source_type, // Support both formats
+        source_id: req.body.sourceId || req.body.source_id
+      };
+      
+      // Remove undefined values to prevent schema validation issues
+      Object.keys(payload).forEach(key => {
+        if (payload[key] === undefined) {
+          delete payload[key];
+        }
+      });
+      
+      const updatedItem = await db.update(taskBacklog)
+        .set(payload)
+        .where(and(eq(taskBacklog.id, itemId), eq(taskBacklog.project_id, projectId)))
+        .returning();
+        
+      if (updatedItem.length === 0) {
+        return res.status(404).json({
+          success: false,
+          error: "Backlog item not found or not accessible"
+        });
+      }
+      
+      res.json({
+        success: true,
+        data: updatedItem[0]
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to update backlog item" 
       });
     }
   });
