@@ -60,11 +60,11 @@ const Dashboard = () => {
   }, [userRole]);
 
   useEffect(() => {
-    // Check if project coordinator needs department assignment
-    if (userRole === "project_coordinator" && userProfile && !userProfile.department_id) {
+    // Check if user needs department assignment
+    if (userProfile && !userProfile.department_id) {
       setShowDepartmentDialog(true);
     }
-  }, [userRole, userProfile]);
+  }, [userProfile]);
 
   const fetchUserProfile = async () => {
     if (!user) return;
@@ -175,7 +175,7 @@ const Dashboard = () => {
   };
 
   const handleCreateProject = () => {
-    if (userRole === "project_coordinator" && (!userProfile?.department_id)) {
+    if (!userProfile?.department_id) {
       toast({
         title: "Department Required",
         description: "You must select a department before creating projects",
