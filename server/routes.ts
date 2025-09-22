@@ -340,7 +340,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Projects service - Get all projects (user-filtered for security)
   app.get("/api/projects-service/projects", verifyToken, async (req, res) => {
     try {
-      const userId = (req as any).user.id;
+      // Debug logging
+      console.log('Projects endpoint - req.user:', (req as any).user);
+      
+      const user = (req as any).user;
+      if (!user || !user.id) {
+        return res.status(401).json({
+          success: false,
+          error: 'User authentication failed'
+        });
+      }
+      
+      const userId = user.id;
+      console.log('Projects endpoint - userId:', userId);
       
       // Get projects where the user is a member with proper join
       const userProjects = await db
@@ -352,7 +364,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           created_at: projects.created_at,
           updated_at: projects.updated_at,
           created_by: projects.created_by,
-          due_date: projects.due_date,
           priority: projects.priority,
           department_id: projects.department_id,
           user_role: projectMembers.role
@@ -361,11 +372,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .innerJoin(projectMembers, eq(projects.id, projectMembers.project_id))
         .where(eq(projectMembers.user_id, userId));
       
+      console.log('Projects endpoint - found projects:', userProjects.length);
+      
       res.json({
         success: true,
         data: userProjects
       });
     } catch (error) {
+      console.error('Projects endpoint error:', error);
       res.status(500).json({ 
         success: false,
         error: error instanceof Error ? error.message : "Failed to get projects" 
@@ -389,7 +403,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           created_at: projects.created_at,
           updated_at: projects.updated_at,
           created_by: projects.created_by,
-          due_date: projects.due_date,
           priority: projects.priority,
           department_id: projects.department_id,
           user_role: projectMembers.role
@@ -1680,8 +1693,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Remove undefined values to prevent schema validation issues
       Object.keys(payload).forEach(key => {
-        if (payload[key] === undefined) {
-          delete payload[key];
+        if ((payload as any)[key] === undefined) {
+          delete (payload as any)[key];
         }
       });
       
@@ -1720,8 +1733,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Remove undefined values to prevent schema validation issues
       Object.keys(payload).forEach(key => {
-        if (payload[key] === undefined) {
-          delete payload[key];
+        if ((payload as any)[key] === undefined) {
+          delete (payload as any)[key];
         }
       });
       
