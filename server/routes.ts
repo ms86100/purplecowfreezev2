@@ -3150,13 +3150,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/budget-service/projects/:projectId/categories/:categoryId", async (req, res) => {
     try {
       const categoryId = req.params.categoryId;
-      const { name, planned_amount, budget_type_id } = req.body;
+      const { name, budget_allocated, budget_received, comments, budget_type_code } = req.body;
       
       await db.update(budgetCategories)
         .set({
           name,
-          planned_amount,
-          budget_type_id,
+          budget_allocated,
+          budget_received,
+          comments,
+          budget_type_code,
           updated_at: new Date()
         })
         .where(eq(budgetCategories.id, categoryId));
