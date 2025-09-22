@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { SimpleSelect, SimpleSelectItem } from '@/components/ui/simple-select';
-import { Plus, Edit, Trash2, Calendar, User, FolderOpen } from 'lucide-react';
+import { Plus, Edit, Trash2, Calendar, User, FolderOpen, Search } from 'lucide-react';
 
 interface Project {
   id: string;
@@ -42,10 +42,14 @@ const ProjectsList = () => {
   const { toast } = useToast();
   
   const [projects, setProjects] = useState<Project[]>([]);
+  const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const projectsPerPage = 6;
   const [formData, setFormData] = useState<ProjectFormData>({
     name: '',
     description: '',
@@ -59,6 +63,15 @@ const ProjectsList = () => {
     fetchProjects();
   }, [user]);
 
+  useEffect(() => {
+    const filtered = projects.filter(project => 
+      project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      project.description.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+    setFilteredProjects(filtered);
+    setCurrentPage(1); // Reset to first page when filtering
+  }, [projects, searchQuery]);
+
   const fetchProjects = async () => {
     try {
       setLoading(true);
@@ -69,6 +82,7 @@ const ProjectsList = () => {
       }
       
       setProjects(response.data || []);
+      setFilteredProjects(response.data || []);
     } catch (error) {
       console.error('Error fetching projects:', error);
       toast({
@@ -151,6 +165,7 @@ const ProjectsList = () => {
       });
     }
   };
+
 
   const handleDeleteProject = async (projectId: string) => {
     try {
@@ -320,43 +335,58 @@ const ProjectsList = () => {
         </Dialog>
       </div>
 
-      {/* Recent Projects Section */}
+      {/* All Projects Section */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FolderOpen className="h-5 w-5 text-muted-foreground" />
-            <h2 className="text-xl font-semibold">Recent Projects</h2>
+            <h2 className="text-xl font-semibold">All Projects</h2>
           </div>
           <div className="text-sm text-muted-foreground">
-            Latest projects in the system
+            Manage all projects in the system
           </div>
-          <Button variant="outline" onClick={() => setLocation('/projects')}>
-            View All Projects
-          </Button>
+        </div>
+
+        {/* Search Bar */}
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search projects by name or description..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10"
+          />
         </div>
       </div>
 
       {/* Projects Grid */}
-
-      {projects.length === 0 ? (
-        <Card className="airbus-card">
-          <CardContent className="flex flex-col items-center justify-center py-16">
-            <div className="h-16 w-16 rounded-full bg-gradient-to-r from-airbus-primary to-airbus-accent flex items-center justify-center mb-6">
-              <FolderOpen className="h-8 w-8 text-white" />
-            </div>
-            <h3 className="text-xl font-bold mb-2 text-airbus-primary">No projects yet</h3>
-            <p className="text-muted-foreground text-center mb-6 max-w-md">
-              Get started by creating your first project to organize your team's work
-            </p>
-            <Button onClick={() => setShowCreateDialog(true)} className="airbus-btn-primary">
-              <Plus className="h-4 w-4 mr-2" />
-              Create Project
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project) => (
+      {(() => {
+        const totalPages = Math.ceil(filteredProjects.length / projectsPerPage);
+        const startIndex = (currentPage - 1) * projectsPerPage;
+        const endIndex = startIndex + projectsPerPage;
+        const currentProjects = filteredProjects.slice(startIndex, endIndex);
+        
+        return (
+          <>
+            {filteredProjects.length === 0 ? (
+              <Card className="airbus-card">
+                <CardContent className="flex flex-col items-center justify-center py-16">
+                  <div className="h-16 w-16 rounded-full bg-gradient-to-r from-airbus-primary to-airbus-accent flex items-center justify-center mb-6">
+                    <FolderOpen className="h-8 w-8 text-white" />
+                  </div>
+                  <h3 className="text-xl font-bold mb-2 text-airbus-primary">No projects found</h3>
+                  <p className="text-muted-foreground text-center mb-6 max-w-md">
+                    {searchQuery ? 'No projects match your search criteria.' : 'Get started by creating your first project to organize your team\'s work'}
+                  </p>
+                  <Button onClick={() => setShowCreateDialog(true)} className="airbus-btn-primary">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create Project
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {currentProjects.map((project) => (
             <Card key={project.id} className="airbus-card cursor-pointer group" data-testid={`card-project-${project.id}`}>
               <CardHeader className="pb-4">
                 <div className="flex items-start justify-between">
@@ -438,8 +468,36 @@ const ProjectsList = () => {
               </CardContent>
             </Card>
           ))}
-        </div>
-      )}
+              </div>
+            )}
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex justify-center items-center gap-2 mt-6">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                  disabled={currentPage === 1}
+                >
+                  Previous
+                </Button>
+                <span className="text-sm text-muted-foreground">
+                  Page {currentPage} of {totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                  disabled={currentPage === totalPages}
+                >
+                  Next
+                </Button>
+              </div>
+            )}
+          </>
+        );
+      })()}
 
       {/* Edit Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
