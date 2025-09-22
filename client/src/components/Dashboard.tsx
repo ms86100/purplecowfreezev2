@@ -103,8 +103,8 @@ const Dashboard = () => {
       const response = await apiClient.getProjects();
       
       if (response.success) {
-        // Show all projects
-        setProjects(response.data || []);
+        // Get first 6 projects for dashboard display
+        setProjects((response.data || []).slice(0, 6));
       } else {
         console.error('Error fetching projects:', response.error);
         toast({
@@ -305,14 +305,14 @@ const Dashboard = () => {
                 <div className="h-8 w-8 rounded-lg bg-gradient-to-r from-airbus-primary to-airbus-accent flex items-center justify-center">
                   <FolderOpen className="h-4 w-4 text-white" />
                 </div>
-                All Projects
+                Recent Projects
               </CardTitle>
               <CardDescription className="text-muted-foreground mt-2">
-                Manage all projects in the system
+                Latest projects in the system
               </CardDescription>
             </div>
-            <Button variant="outline" className="airbus-btn-secondary" onClick={() => setLocation('/project/wizard')}>
-              Create New Project
+            <Button variant="outline" className="airbus-btn-secondary" onClick={() => setLocation('/projects')}>
+              View All Projects
             </Button>
           </div>
         </CardHeader>
