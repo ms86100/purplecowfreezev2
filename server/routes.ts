@@ -337,13 +337,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Projects service - Get all projects
-  app.get("/api/projects-service/projects", async (req, res) => {
+  // Projects service - Get all projects (user-filtered for security)
+  app.get("/api/projects-service/projects", verifyToken, async (req, res) => {
     try {
-      const allProjects = await db.select().from(projects);
+      const userId = (req as any).user.id;
+      
+      // Get projects where the user is a member with proper join
+      const userProjects = await db
+        .select({
+          id: projects.id,
+          name: projects.name,
+          description: projects.description,
+          status: projects.status,
+          created_at: projects.created_at,
+          updated_at: projects.updated_at,
+          created_by: projects.created_by,
+          due_date: projects.due_date,
+          priority: projects.priority,
+          department_id: projects.department_id,
+          user_role: projectMembers.role
+        })
+        .from(projects)
+        .innerJoin(projectMembers, eq(projects.id, projectMembers.project_id))
+        .where(eq(projectMembers.user_id, userId));
+      
       res.json({
         success: true,
-        data: allProjects
+        data: userProjects
       });
     } catch (error) {
       res.status(500).json({ 
@@ -353,23 +373,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Projects service - Get specific project
-  app.get("/api/projects-service/projects/:id", async (req, res) => {
+  // Projects service - Get specific project (with access control)
+  app.get("/api/projects-service/projects/:id", verifyToken, async (req, res) => {
     try {
       const projectId = req.params.id;
+      const userId = (req as any).user.id;
       
-      const project = await db.select().from(projects).where(eq(projects.id, projectId)).limit(1);
+      // Verify user has access to this project through project membership
+      const projectAccess = await db
+        .select({
+          id: projects.id,
+          name: projects.name,
+          description: projects.description,
+          status: projects.status,
+          created_at: projects.created_at,
+          updated_at: projects.updated_at,
+          created_by: projects.created_by,
+          due_date: projects.due_date,
+          priority: projects.priority,
+          department_id: projects.department_id,
+          user_role: projectMembers.role
+        })
+        .from(projects)
+        .innerJoin(projectMembers, eq(projects.id, projectMembers.project_id))
+        .where(and(eq(projects.id, projectId), eq(projectMembers.user_id, userId)))
+        .limit(1);
       
-      if (project.length === 0) {
+      if (projectAccess.length === 0) {
         return res.status(404).json({
           success: false,
-          error: "Project not found"
+          error: "Project not found or access denied"
         });
       }
       
       res.json({
         success: true,
-        data: project[0]
+        data: projectAccess[0]
       });
     } catch (error) {
       res.status(500).json({ 
