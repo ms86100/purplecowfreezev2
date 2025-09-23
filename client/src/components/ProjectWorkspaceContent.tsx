@@ -20,7 +20,7 @@ interface ProjectWorkspaceContentProps {
   currentModule?: string;
 }
 
-export function ProjectWorkspaceContent({ projectId, currentModule = 'roadmap' }: ProjectWorkspaceContentProps) {
+export function ProjectWorkspaceContent({ projectId, currentModule = 'overview' }: ProjectWorkspaceContentProps) {
   const getModuleConfig = (module: string): { component: React.ReactNode; moduleName: ModuleName; requiredAccess: 'read' | 'write' } => {
     switch (module) {
       case 'overview':
@@ -37,7 +37,14 @@ export function ProjectWorkspaceContent({ projectId, currentModule = 'roadmap' }
         };
       case 'roadmap':
         return { 
-          component: <RoadmapView />, 
+          component: (
+            <div className="flex items-center justify-center p-8">
+              <div className="text-center text-muted-foreground">
+                <p className="text-lg">Roadmap view is currently unavailable</p>
+                <p className="text-sm mt-2">Please use other project management tools</p>
+              </div>
+            </div>
+          ), 
           moduleName: 'roadmap' as ModuleName, 
           requiredAccess: 'read' 
         };

@@ -56,14 +56,6 @@ const sidebarItems: Array<{
     module: 'tasks_milestones' as ModuleName
   },
   { 
-    id: 'roadmap', 
-    title: 'Roadmap', 
-    icon: Calendar, 
-    path: 'roadmap',
-    description: 'Timeline view of milestones and tasks',
-    module: 'roadmap' as ModuleName
-  },
-  { 
     id: 'kanban', 
     title: 'Kanban', 
     icon: LayoutGrid, 
