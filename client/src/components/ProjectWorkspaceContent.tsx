@@ -37,14 +37,7 @@ export function ProjectWorkspaceContent({ projectId, currentModule = 'overview' 
         };
       case 'roadmap':
         return { 
-          component: (
-            <div className="flex items-center justify-center p-8">
-              <div className="text-center text-muted-foreground">
-                <p className="text-lg">Roadmap view is currently unavailable</p>
-                <p className="text-sm mt-2">Please use other project management tools</p>
-              </div>
-            </div>
-          ), 
+          component: <RoadmapView />, 
           moduleName: 'roadmap' as ModuleName, 
           requiredAccess: 'read' 
         };
