@@ -76,13 +76,13 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
       // Fetch milestones
       const milestonesResponse = await apiClient.getMilestones(projectId);
       if (milestonesResponse.success) {
-        setMilestones(milestonesResponse.data || []);
+        setMilestones(Array.isArray(milestonesResponse.data) ? milestonesResponse.data : milestonesResponse.data?.milestones || []);
       }
       
       // Fetch tasks
       const tasksResponse = await apiClient.getTasks(projectId);
       if (tasksResponse.success) {
-        setTasks(tasksResponse.data || []);
+        setTasks(Array.isArray(tasksResponse.data) ? tasksResponse.data : tasksResponse.data?.tasks || []);
       }
       
     } catch (error) {
