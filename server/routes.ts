@@ -5056,11 +5056,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = (req as any).user.id;
       
-      // For now, return empty array to unblock dashboard status blocks
-      // TODO: Fix Drizzle ORM issue with task queries
+      // First query: get tasks assigned to the user
+      const userTasks = await db
+        .select({
+          id: tasks.id,
+          title: tasks.title,
+          status: tasks.status,
+          priority: tasks.priority,
+          due_date: tasks.due_date,
+          project_id: tasks.project_id,
+          created_at: tasks.created_at
+        })
+        .from(tasks)
+        .where(eq(tasks.owner_id, userId))
+        .orderBy(desc(tasks.created_at))
+        .limit(50);
+
+      // Second query: get all tasks across all projects (for admin users to see status blocks)
+      const allTasks = await db
+        .select({
+          id: tasks.id,
+          title: tasks.title,
+          status: tasks.status,
+          priority: tasks.priority,
+          due_date: tasks.due_date,
+          project_id: tasks.project_id,
+          created_at: tasks.created_at
+        })
+        .from(tasks)
+        .orderBy(desc(tasks.created_at))
+        .limit(200);
+
+      // Return all tasks so dashboard can calculate overdue/blocked properly
       res.json({
         success: true,
-        data: []
+        data: allTasks
       });
     } catch (error) {
       console.error('My tasks error:', error);
