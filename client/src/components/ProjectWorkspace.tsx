@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { ProjectSidebar } from '@/components/ProjectSidebar';
 import { ProjectWorkspaceContent } from '@/components/ProjectWorkspaceContent';
+import { ProjectBadge } from '@/components/ProjectBadge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
@@ -51,8 +52,11 @@ const ProjectWorkspace = () => {
                   <p className="text-xs text-muted-foreground">Enterprise Platform</p>
                 </div>
               </div>
-              <div className="ml-8">
+              <div className="ml-8 flex items-center gap-4">
                 <h2 className="text-base font-medium text-foreground">Professional Project Management</h2>
+                <div className="border-l border-border pl-4">
+                  <ProjectBadge projectId={projectId} size="md" />
+                </div>
               </div>
             </div>
             
