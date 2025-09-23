@@ -5051,12 +5051,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // My Tasks List
+  // My Tasks List - Returns only tasks assigned to the authenticated user
   app.get("/api/workspace-service/my-tasks", verifyToken, async (req, res) => {
     try {
       const userId = (req as any).user.id;
       
-      // First query: get tasks assigned to the user
+      // Get tasks assigned to the current user only, with project information
       const userTasks = await db
         .select({
           id: tasks.id,
@@ -5065,32 +5065,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           priority: tasks.priority,
           due_date: tasks.due_date,
           project_id: tasks.project_id,
-          created_at: tasks.created_at
+          created_at: tasks.created_at,
+          project_name: projects.name
         })
         .from(tasks)
+        .leftJoin(projects, eq(projects.id, tasks.project_id))
         .where(eq(tasks.owner_id, userId))
         .orderBy(desc(tasks.created_at))
         .limit(50);
 
-      // Second query: get all tasks across all projects (for admin users to see status blocks)
-      const allTasks = await db
-        .select({
-          id: tasks.id,
-          title: tasks.title,
-          status: tasks.status,
-          priority: tasks.priority,
-          due_date: tasks.due_date,
-          project_id: tasks.project_id,
-          created_at: tasks.created_at
-        })
-        .from(tasks)
-        .orderBy(desc(tasks.created_at))
-        .limit(200);
-
-      // Return all tasks so dashboard can calculate overdue/blocked properly
       res.json({
         success: true,
-        data: allTasks
+        data: userTasks
       });
     } catch (error) {
       console.error('My tasks error:', error);
