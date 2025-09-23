@@ -379,7 +379,7 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
                                     backgroundColor: taskColor,
                                     minWidth: '32px'
                                   }}
-                                  title={`${task.title} - ${format(startDate, 'MMM d')} to ${format(endDate, 'MMM d')}`}
+                                  title={`${task.title} - Due: ${task.due_date ? format(parseISO(task.due_date), 'MMM d') : 'No due date'}`}
                                 >
                                   <div className="truncate px-1">{task.title.substring(0, 12)}</div>
                                 </div>
