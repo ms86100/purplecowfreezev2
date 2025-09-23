@@ -610,7 +610,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const newUser = await db.insert(users).values({
         email: email.toLowerCase(),
         password_hash: hashedPassword,
-        role: 'user',
+        role: 'project_coordinator',
         created_at: new Date(),
         updated_at: new Date()
       }).returning();
@@ -739,8 +739,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Wizard service - Create project
-  app.post("/api/wizard-service/projects/create", async (req, res) => {
+  app.post("/api/wizard-service/projects/create", verifyToken, async (req, res) => {
     try {
+      const userId = (req as any).user.id;
+      
       const newProject = await db.insert(projects).values({
         name: req.body.projectName || 'New Project',
         description: req.body.objective || '',
@@ -748,9 +750,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         priority: "medium",
         start_date: req.body.startDate || new Date().toISOString().split('T')[0],
         end_date: req.body.endDate || new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
-        created_by: "6dc39f1e-2af3-4b78-8488-317d90f4f538",
+        created_by: userId,
         department_id: "3af3b0f4-adca-4f11-826c-20ed36b31d46"
       }).returning();
+
+      // Add user as project owner
+      await db.insert(projectMembers).values({
+        project_id: newProject[0].id,
+        user_id: userId,
+        role: 'owner',
+        created_at: new Date()
+      });
       
       res.json({
         success: true,
