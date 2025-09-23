@@ -204,11 +204,16 @@ const Dashboard = () => {
     }
   };
 
-  // Calculate overdue tasks
+  // Calculate overdue tasks (including blocked tasks)
   const overdueTasks = tasks.filter((task: any) => 
     task.due_date && 
     new Date(task.due_date) < new Date() && 
     task.status?.toLowerCase() !== 'completed'
+  );
+
+  // Calculate blocked tasks (should be highlighted on dashboard)
+  const blockedTasks = tasks.filter((task: any) => 
+    task.status?.toLowerCase() === 'blocked'
   );
 
   const handleCreateProject = () => {
@@ -255,23 +260,45 @@ const Dashboard = () => {
         </Button>
       </div>
 
-      {/* Overdue Tasks Alert - For All Users */}
-      {overdueTasks.length > 0 && (
-        <Card className="border-destructive bg-destructive/5">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <AlertCircle className="h-5 w-5 text-destructive" />
-              <div>
-                <p className="font-medium text-destructive">
-                  {overdueTasks.length} Overdue Task{overdueTasks.length > 1 ? 's' : ''}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Tasks past their due date require immediate attention
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Task Alerts - For All Users */}
+      {(overdueTasks.length > 0 || blockedTasks.length > 0) && (
+        <div className="space-y-3">
+          {overdueTasks.length > 0 && (
+            <Card className="border-destructive bg-destructive/5">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3">
+                  <AlertCircle className="h-5 w-5 text-destructive" />
+                  <div>
+                    <p className="font-medium text-destructive">
+                      {overdueTasks.length} Overdue Task{overdueTasks.length > 1 ? 's' : ''}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Tasks past their due date require immediate attention
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          
+          {blockedTasks.length > 0 && (
+            <Card className="border-yellow-500 bg-yellow-50">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3">
+                  <AlertCircle className="h-5 w-5 text-yellow-600" />
+                  <div>
+                    <p className="font-medium text-yellow-800">
+                      {blockedTasks.length} Blocked Task{blockedTasks.length > 1 ? 's' : ''}
+                    </p>
+                    <p className="text-sm text-yellow-700">
+                      Tasks that are blocked and need resolution to proceed
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
       )}
 
       {/* Stats Grid */}
