@@ -5063,7 +5063,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           status: tasks.status,
           priority: tasks.priority,
           due_date: tasks.due_date,
-          progress: tasks.progress,
           project_id: tasks.project_id,
           project_name: projects.name
         })
