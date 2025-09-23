@@ -854,11 +854,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const teamHealth = avgCapacity;
       const overallHealth = (budgetHealth + timelineHealth + riskHealth + teamHealth) / 4;
 
-      // Task distribution by status with colors
+      // Task distribution by status with colors - Dynamic based on actual database values
       const tasksByStatus = [
         { status: 'todo', count: projectTasks.filter(t => t.status === 'todo').length, color: '#6b7280' },
         { status: 'in_progress', count: projectTasks.filter(t => t.status === 'in_progress').length, color: '#3b82f6' },
         { status: 'completed', count: completedTasks, color: '#10b981' },
+        { status: 'blocked', count: projectTasks.filter(t => t.status === 'blocked').length, color: '#ef4444' },
         { status: 'on_hold', count: projectTasks.filter(t => t.status === 'on_hold').length, color: '#f59e0b' }
       ];
 
@@ -870,7 +871,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           total: userTasks.length,
           completed: userTasks.filter(task => task.status === 'completed').length,
           inProgress: userTasks.filter(task => task.status === 'in_progress').length,
-          blocked: userTasks.filter(task => task.status === 'on_hold').length
+          blocked: userTasks.filter(task => task.status === 'blocked').length
         };
       }).filter(owner => owner.total > 0);
 
@@ -882,7 +883,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           total: unassignedTasks.length,
           completed: unassignedTasks.filter(task => task.status === 'completed').length,
           inProgress: unassignedTasks.filter(task => task.status === 'in_progress').length,
-          blocked: unassignedTasks.filter(task => task.status === 'on_hold').length
+          blocked: unassignedTasks.filter(task => task.status === 'blocked').length
         });
       }
 
