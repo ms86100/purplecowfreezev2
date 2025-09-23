@@ -204,17 +204,6 @@ const Dashboard = () => {
     }
   };
 
-  // Calculate overdue tasks (including blocked tasks)
-  const overdueTasks = tasks.filter((task: any) => 
-    task.due_date && 
-    new Date(task.due_date) < new Date() && 
-    task.status?.toLowerCase() !== 'completed'
-  );
-
-  // Calculate blocked tasks (should be highlighted on dashboard)
-  const blockedTasks = tasks.filter((task: any) => 
-    task.status?.toLowerCase() === 'blocked'
-  );
 
   const handleCreateProject = () => {
     if (!userProfile?.department_id) {
@@ -260,74 +249,6 @@ const Dashboard = () => {
         </Button>
       </div>
 
-      {/* Task Alerts - User-Specific */}
-      {(overdueTasks.length > 0 || blockedTasks.length > 0) && (
-        <div className="space-y-3">
-          {overdueTasks.length > 0 && (
-            <Card className="border-destructive bg-destructive/5">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <AlertCircle className="h-5 w-5 text-destructive" />
-                  <div className="flex-1">
-                    <p className="font-medium text-destructive">
-                      {overdueTasks.length} Overdue Task{overdueTasks.length > 1 ? 's' : ''} Assigned to You
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Tasks past their due date require immediate attention
-                    </p>
-                    {overdueTasks.length > 0 && (
-                      <div className="mt-2 space-y-1">
-                        {overdueTasks.slice(0, 3).map((task: any) => (
-                          <p key={task.id} className="text-xs text-muted-foreground">
-                            • {task.title} {task.project_name && `(${task.project_name})`}
-                          </p>
-                        ))}
-                        {overdueTasks.length > 3 && (
-                          <p className="text-xs text-muted-foreground">
-                            ...and {overdueTasks.length - 3} more
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-          
-          {blockedTasks.length > 0 && (
-            <Card className="border-yellow-500 bg-yellow-50">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <AlertCircle className="h-5 w-5 text-yellow-600" />
-                  <div className="flex-1">
-                    <p className="font-medium text-yellow-800">
-                      {blockedTasks.length} Blocked Task{blockedTasks.length > 1 ? 's' : ''} Assigned to You
-                    </p>
-                    <p className="text-sm text-yellow-700">
-                      Tasks that are blocked and need resolution to proceed
-                    </p>
-                    {blockedTasks.length > 0 && (
-                      <div className="mt-2 space-y-1">
-                        {blockedTasks.slice(0, 3).map((task: any) => (
-                          <p key={task.id} className="text-xs text-yellow-700">
-                            • {task.title} {task.project_name && `(${task.project_name})`}
-                          </p>
-                        ))}
-                        {blockedTasks.length > 3 && (
-                          <p className="text-xs text-yellow-700">
-                            ...and {blockedTasks.length - 3} more
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      )}
 
       {/* Stats Grid */}
       {userRole === 'admin' && (
