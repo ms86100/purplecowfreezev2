@@ -44,13 +44,27 @@ const Dashboard = () => {
   const [userProfile, setUserProfile] = useState<any>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
   const [showDepartmentDialog, setShowDepartmentDialog] = useState(false);
+  const [tasks, setTasks] = useState<any[]>([]);
 
   useEffect(() => {
     if (user) {
       fetchUserProfile();
       fetchUserRole();
       fetchProjects();
+      fetchTasks();
     }
+  }, [user]);
+
+  // Auto-refresh projects every 30 seconds
+  useEffect(() => {
+    if (!user) return;
+    
+    const interval = setInterval(() => {
+      fetchProjects();
+      fetchTasks();
+    }, 30000);
+    
+    return () => clearInterval(interval);
   }, [user]);
 
   useEffect(() => {
@@ -125,6 +139,17 @@ const Dashboard = () => {
     }
   };
 
+  const fetchTasks = async () => {
+    try {
+      const response = await apiClient.getMyTasks();
+      if (response.success) {
+        setTasks(response.data || []);
+      }
+    } catch (error) {
+      console.error('Error fetching tasks:', error);
+    }
+  };
+
   const fetchStats = async () => {
     try {
       const response = await apiClient.getProjectStats();
@@ -174,6 +199,13 @@ const Dashboard = () => {
     }
   };
 
+  // Calculate overdue tasks
+  const overdueTasks = tasks.filter((task: any) => 
+    task.due_date && 
+    new Date(task.due_date) < new Date() && 
+    task.status?.toLowerCase() !== 'completed'
+  );
+
   const handleCreateProject = () => {
     if (!userProfile?.department_id) {
       toast({
@@ -205,7 +237,7 @@ const Dashboard = () => {
       {/* Welcome Section */}
       <div className="bg-gradient-to-r from-primary to-accent rounded-lg p-6 text-white">
         <h1 className="text-3xl font-bold mb-2 text-white">
-          Welcome to the Purple Cow, a unified project management solution, {user?.email || 'User'}
+          Welcome to the Purple Cow, a unified project management solution, {user?.email?.split('@')[0] || 'User'}
         </h1>
         <p className="text-white mb-4">
           {userRole === 'admin' 
@@ -217,6 +249,25 @@ const Dashboard = () => {
           Create New Project
         </Button>
       </div>
+
+      {/* Overdue Tasks Alert - For All Users */}
+      {overdueTasks.length > 0 && (
+        <Card className="border-destructive bg-destructive/5">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="h-5 w-5 text-destructive" />
+              <div>
+                <p className="font-medium text-destructive">
+                  {overdueTasks.length} Overdue Task{overdueTasks.length > 1 ? 's' : ''}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Tasks past their due date require immediate attention
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Stats Grid */}
       {userRole === 'admin' && (
