@@ -120,7 +120,7 @@ export function RoadmapView() {
       // Fetch stakeholders separately as they're still needed
       const stakeholdersResponse = await apiClient.getStakeholders(id!);
       if (stakeholdersResponse.success && stakeholdersResponse.data) {
-        setStakeholders(Array.isArray(stakeholdersResponse.data) ? stakeholdersResponse.data : stakeholdersResponse.data.stakeholders || []);
+        setStakeholders(Array.isArray(stakeholdersResponse.data) ? stakeholdersResponse.data : []);
       }
       
     } catch (error) {
