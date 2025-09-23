@@ -92,16 +92,26 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
     }
   };
 
-  // Filter tasks for the selected month (based on created_at to due_date range)
+  // Filter tasks for the selected month (show tasks with due dates in the month OR created in the month)
   const monthlyTasks = useMemo(() => {
     return tasks.filter(task => {
-      if (!task.created_at) return false;
+      // Show tasks that have a due date in this month
+      if (task.due_date) {
+        const dueDate = parseISO(task.due_date);
+        if (dueDate >= monthStart && dueDate <= monthEnd) {
+          return true;
+        }
+      }
       
-      const taskStartDate = parseISO(task.created_at);
-      const taskEndDate = task.due_date ? parseISO(task.due_date) : taskStartDate;
+      // Also show tasks created in this month (fallback)
+      if (task.created_at) {
+        const createdDate = parseISO(task.created_at);
+        if (createdDate >= monthStart && createdDate <= monthEnd) {
+          return true;
+        }
+      }
       
-      // Show task if it overlaps with the current month
-      return (taskStartDate <= monthEnd && taskEndDate >= monthStart);
+      return false;
     });
   }, [tasks, monthStart, monthEnd]);
 
@@ -137,31 +147,34 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
   }, [milestones, monthlyTasks]);
 
   const getTaskBarPosition = (task: Task) => {
-    if (!task.created_at) return null;
+    // Use due_date as primary positioning, fallback to created_at
+    let taskDate: Date;
     
-    const taskStartDate = parseISO(task.created_at);
-    const taskEndDate = task.due_date ? parseISO(task.due_date) : taskStartDate;
+    if (task.due_date) {
+      taskDate = parseISO(task.due_date);
+    } else if (task.created_at) {
+      taskDate = parseISO(task.created_at);
+    } else {
+      return null;
+    }
     
-    // Calculate start position within the month
+    // For roadmap view, show task as a point in time (due date) or short bar
     const startOfMonthTime = monthStart.getTime();
     const endOfMonthTime = monthEnd.getTime();
     const monthDuration = endOfMonthTime - startOfMonthTime;
     
-    // Clamp dates to month boundaries
-    const clampedStartDate = new Date(Math.max(taskStartDate.getTime(), startOfMonthTime));
-    const clampedEndDate = new Date(Math.min(taskEndDate.getTime(), endOfMonthTime));
+    // Check if task date is within the month
+    if (taskDate < monthStart || taskDate > monthEnd) return null;
     
-    if (clampedStartDate > clampedEndDate) return null;
+    // Calculate position as percentage of month
+    const dateOffset = taskDate.getTime() - startOfMonthTime;
+    const leftPercentage = (dateOffset / monthDuration) * 100;
     
-    // Calculate position and width as percentage of month
-    const startOffset = clampedStartDate.getTime() - startOfMonthTime;
-    const duration = clampedEndDate.getTime() - clampedStartDate.getTime();
-    
-    const leftPercentage = (startOffset / monthDuration) * 100;
-    const widthPercentage = Math.max((duration / monthDuration) * 100, 1); // Minimum 1% width
+    // Show as a short bar (3% width) representing the task/milestone
+    const widthPercentage = 3;
     
     return {
-      left: `${leftPercentage}%`,
+      left: `${Math.max(0, leftPercentage - widthPercentage/2)}%`,
       width: `${widthPercentage}%`
     };
   };
@@ -325,14 +338,14 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
                                 style={{ backgroundColor: statusColors[task.status as keyof typeof statusColors] || statusColors.not_started }}
                               />
                               <span className="capitalize">{task.status.replace('_', ' ')}</span>
-                              <span>•</span>
-                              <span>Start: {format(parseISO(task.created_at), 'MMM d')}</span>
                               {task.due_date && (
                                 <>
                                   <span>•</span>
                                   <span>Due: {format(parseISO(task.due_date), 'MMM d')}</span>
                                 </>
                               )}
+                              <span>•</span>
+                              <span>Created: {format(parseISO(task.created_at), 'MMM d')}</span>
                             </div>
                           </div>
                         </div>
