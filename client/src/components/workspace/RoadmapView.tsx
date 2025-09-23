@@ -310,78 +310,10 @@ export function RoadmapView() {
 
   return (
     <div className="space-y-6 p-6">
-      {/* Enhanced Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Project Roadmap</h1>
-          <p className="text-text-muted mt-1">Strategic timeline view of milestones and deliverables</p>
-        </div>
-        
-        {/* Toolbar */}
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Add New Milestone Button */}
-          <MilestoneManagementDialog 
-            projectId={id!} 
-            onMilestoneChange={fetchData}
-            triggerButton={
-              <Button variant="default" size="sm">
-                <Plus className="h-4 w-4 mr-2" />
-                Add Milestone
-              </Button>
-            }
-          />
-          
-          {/* Milestone Management */}
-          <MilestoneManagementDialog 
-            projectId={id!} 
-            onMilestoneChange={fetchData}
-            triggerButton={
-              <Button variant="outline" size="sm">
-                <Settings className="h-4 w-4 mr-2" />
-                Manage All
-              </Button>
-            }
-          />
-
-          {/* Zoom Controls */}
-          <div className="flex items-center gap-1 bg-surface-alt rounded-lg p-1">
-            <Button variant="ghost" size="sm" onClick={() => setZoomLevel(Math.max(0.5, zoomLevel - 0.25))}>
-              <ZoomOut className="h-4 w-4" />
-            </Button>
-            <span className="text-sm px-2 text-text-muted">{Math.round(zoomLevel * 100)}%</span>
-            <Button variant="ghost" size="sm" onClick={() => setZoomLevel(Math.min(2, zoomLevel + 0.25))}>
-              <ZoomIn className="h-4 w-4" />
-            </Button>
-          </div>
-
-          {/* View Mode Selector */}
-          <div className="flex items-center gap-1 bg-surface-alt rounded-lg p-1">
-            {(['daily', 'weekly', 'monthly', 'yearly'] as ViewMode[]).map((mode) => (
-              <Button
-                key={mode}
-                variant={viewMode === mode ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode(mode)}
-                className="capitalize"
-              >
-                {mode}
-              </Button>
-            ))}
-          </div>
-          
-          {/* Navigation */}
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => navigateTime('prev')}>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setCurrentDate(new Date())}>
-              Today
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => navigateTime('next')}>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
+      {/* Simple Header without toolbar */}
+      <div>
+        <h1 className="text-3xl font-bold text-foreground">Project Roadmap</h1>
+        <p className="text-text-muted mt-1">Strategic timeline view of milestones and deliverables</p>
       </div>
 
       {/* Tabbed Interface */}
