@@ -754,11 +754,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         department_id: "3af3b0f4-adca-4f11-826c-20ed36b31d46"
       }).returning();
 
-      // Add user as project owner
+      // Add user as project lead
       await db.insert(projectMembers).values({
         project_id: newProject[0].id,
         user_id: userId,
-        role: 'owner',
+        role: 'lead',
         created_at: new Date()
       });
       
