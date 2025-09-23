@@ -204,22 +204,14 @@ const Dashboard = () => {
     <div className="space-y-6">
       {/* Welcome Section */}
       <div className="bg-gradient-to-r from-primary to-accent rounded-lg p-6 text-white">
-        <h1 className="text-3xl font-bold mb-2">
-          Welcome to Airbus Project Hub
+        <h1 className="text-3xl font-bold mb-2 text-white">
+          Welcome to the Purple Cow, a unified project management solution, {user?.email || 'User'}
         </h1>
-        <p className="text-white/90 mb-4">
+        <p className="text-white mb-4">
           {userRole === 'admin' 
             ? 'Manage all projects and users across the organization' 
             : 'Coordinate and track your assigned projects'}
         </p>
-        {userProfile?.departments && (
-          <div className="mb-4">
-            <span className="text-white/90">Department: </span>
-            <Badge variant="outline" className="bg-white/20 text-white border-white/30">
-              {userProfile.departments.name}
-            </Badge>
-          </div>
-        )}
         <Button variant="hero" size="lg" onClick={handleCreateProject}>
           <Plus className="h-5 w-5 mr-2" />
           Create New Project

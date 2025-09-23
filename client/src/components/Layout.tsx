@@ -76,7 +76,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   <div className="flex flex-col space-y-2">
                     <p className="text-sm font-semibold leading-none text-text-primary">{user?.email}</p>
                     <p className="text-xs leading-none text-text-muted font-medium">
-                      User
+                      {user?.email || 'User'}
                     </p>
                   </div>
                 </DropdownMenuLabel>
