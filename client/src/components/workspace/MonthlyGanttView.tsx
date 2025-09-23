@@ -315,10 +315,15 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
                     {/* Milestone Header */}
                     <div className="grid gap-px bg-muted/30" style={{ gridTemplateColumns: '300px 1fr' }}>
                       <div className="p-3 border-r bg-background">
-                        <div className="flex items-center gap-2">
-                          <div className="h-2 w-2 rounded-full bg-primary" />
-                          <span className="font-medium text-sm">{group.milestone.name}</span>
-                          <Badge variant="outline" className="text-xs">{group.tasks.length}</Badge>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="h-2 w-2 rounded-full bg-primary flex-shrink-0" />
+                          <span 
+                            className="font-medium text-sm truncate" 
+                            title={group.milestone.name}
+                          >
+                            {group.milestone.name}
+                          </span>
+                          <Badge variant="outline" className="text-xs flex-shrink-0">{group.tasks.length}</Badge>
                         </div>
                       </div>
                       <div className="bg-background"></div>
