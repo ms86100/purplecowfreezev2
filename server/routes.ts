@@ -758,8 +758,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await db.insert(projectMembers).values({
         project_id: newProject[0].id,
         user_id: userId,
-        role: 'lead',
-        created_at: new Date()
+        role: 'lead'
       });
       
       res.json({
