@@ -144,9 +144,14 @@ const Dashboard = () => {
       const response = await apiClient.getMyTasks();
       if (response.success) {
         setTasks(response.data || []);
+      } else {
+        // Handle case where user has no tasks or API returns error
+        setTasks([]);
       }
     } catch (error) {
       console.error('Error fetching tasks:', error);
+      // Set empty array if there's an error (e.g., new user with no tasks)
+      setTasks([]);
     }
   };
 
