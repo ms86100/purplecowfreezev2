@@ -81,8 +81,9 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
       
       // Fetch tasks
       const tasksResponse = await apiClient.getTasks(projectId);
-      if (tasksResponse.success) {
-        setTasks(Array.isArray(tasksResponse.data) ? tasksResponse.data : tasksResponse.data?.tasks || []);
+      if (tasksResponse.success && tasksResponse.data) {
+        const tasksData = Array.isArray(tasksResponse.data) ? tasksResponse.data : (tasksResponse.data as any)?.tasks || [];
+        setTasks(tasksData);
       }
       
     } catch (error) {
