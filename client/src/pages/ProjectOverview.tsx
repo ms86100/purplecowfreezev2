@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { ArrowLeft, Edit3, Trash2, Calendar, Users, CheckCircle, Clock, AlertCircle, Plus, ChevronDown, Table, BarChart3 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import AuthGuard from '@/components/AuthGuard';
 import DashboardLayout from '@/components/DashboardLayout';
 import { RoadmapView } from '@/components/workspace/RoadmapView';
 import { KanbanView } from '@/components/workspace/KanbanView';
@@ -190,130 +191,132 @@ const ProjectOverview = () => {
   }
 
   return (
-    <DashboardLayout>
-      <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
-        <div className="w-full mx-auto p-4 md:p-6 lg:p-8 space-y-6" style={{ width: '100%' }}>
-          {/* Header */}
-          <div className="bg-card border border-border rounded-lg shadow-sm p-6">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <Button variant="ghost" onClick={() => setLocation('/projects')} className="shrink-0">
-                  <ArrowLeft className="h-4 w-4 mr-2" />
-                  Back to Projects
-                </Button>
-              </div>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                <Button
-                  onClick={() => setLocation(`/projects/${id}/dashboard`)}
-                  className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg"
-                  data-testid="button-executive-dashboard"
-                >
-                  <BarChart3 className="h-4 w-4 mr-2" />
-                  Executive Dashboard
-                </Button>
-                <Button
-                  onClick={() => setLocation(`/project/${id}/roadmap`)}
-                  className="w-full sm:w-auto"
-                >
-                  <Calendar className="h-4 w-4 mr-2" />
-                  Open Workspace
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setLocation(`/project/${id}/edit`)}
-                  className="w-full sm:w-auto"
-                >
-                  <Edit3 className="h-4 w-4 mr-2" />
-                  Edit Project
-                </Button>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="outline" className="w-full sm:w-auto text-status-error border-status-error hover:bg-status-error hover:text-white">
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      Delete Project
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete Project?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This action cannot be undone. Type the project name "{project.name}" to confirm.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <Input
-                      value={deleteConfirmText}
-                      onChange={(e) => setDeleteConfirmText(e.target.value)}
-                      placeholder="Type project name"
-                    />
-                    <AlertDialogFooter>
-                      <AlertDialogCancel onClick={() => setDeleteConfirmText('')}>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={deleteProject}
-                        disabled={deleteConfirmText !== project.name}
-                        className="bg-status-error hover:bg-status-error/90"
-                      >
+    <AuthGuard>
+      <DashboardLayout>
+        <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
+          <div className="w-full mx-auto p-4 md:p-6 lg:p-8 space-y-6" style={{ width: '100%' }}>
+            {/* Header */}
+            <div className="bg-card border border-border rounded-lg shadow-sm p-6">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <Button variant="ghost" onClick={() => setLocation('/projects')} className="shrink-0">
+                    <ArrowLeft className="h-4 w-4 mr-2" />
+                    Back to Projects
+                  </Button>
+                </div>
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                  <Button
+                    onClick={() => setLocation(`/projects/${id}/dashboard`)}
+                    className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg"
+                    data-testid="button-executive-dashboard"
+                  >
+                    <BarChart3 className="h-4 w-4 mr-2" />
+                    Executive Dashboard
+                  </Button>
+                  <Button
+                    onClick={() => setLocation(`/project/${id}/roadmap`)}
+                    className="w-full sm:w-auto"
+                  >
+                    <Calendar className="h-4 w-4 mr-2" />
+                    Open Workspace
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => setLocation(`/project/${id}/edit`)}
+                    className="w-full sm:w-auto"
+                  >
+                    <Edit3 className="h-4 w-4 mr-2" />
+                    Edit Project
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="outline" className="w-full sm:w-auto text-status-error border-status-error hover:bg-status-error hover:text-white">
+                        <Trash2 className="h-4 w-4 mr-2" />
                         Delete Project
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-card border border-border rounded-lg shadow-sm">
-            <div className="p-6">
-              <div className="border-l-4 border-airbus-primary pl-4">
-                <h1 className="text-3xl font-bold text-foreground">{project.name}</h1>
-                <p className="text-muted-foreground mt-2 text-lg">{project.description}</p>
-                <div className="flex flex-wrap items-center gap-4 mt-4">
-                  <Badge variant={getStatusBadgeVariant(project.status)} className="text-sm">
-                    {React.createElement(getStatusIcon(project.status), { className: "h-3 w-3 mr-1" })}
-                    {project.status.replace('_', ' ')}
-                  </Badge>
-                  {project.start_date && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Calendar className="h-4 w-4" />
-                      {new Date(project.start_date).toLocaleDateString()} - {project.end_date ? new Date(project.end_date).toLocaleDateString() : 'Ongoing'}
-                    </div>
-                  )}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Project?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. Type the project name "{project.name}" to confirm.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <Input
+                        value={deleteConfirmText}
+                        onChange={(e) => setDeleteConfirmText(e.target.value)}
+                        placeholder="Type project name"
+                      />
+                      <AlertDialogFooter>
+                        <AlertDialogCancel onClick={() => setDeleteConfirmText('')}>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={deleteProject}
+                          disabled={deleteConfirmText !== project.name}
+                          className="bg-status-error hover:bg-status-error/90"
+                        >
+                          Delete Project
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Tabs with permission-based visibility */}
-          <div className="bg-card border border-border rounded-lg shadow-sm overflow-hidden">
-            <Tabs defaultValue={allowedTabs.length > 0 ? allowedTabs[0].value : 'overview'} className="w-full">
-              {/* Show tabs only when there's more than one allowed tab */}
-              {allowedTabs.length > 1 ? (
-                <div className="border-b border-border bg-muted/5">
-                  <TabsList className="w-full h-auto p-0 bg-transparent">
-                    {allowedTabs.map((tab) => (
-                      <TabsTrigger 
-                        key={tab.value}
-                        value={tab.value} 
-                        className="flex-1 data-[state=active]:bg-airbus-primary data-[state=active]:text-white"
-                      >
-                        {tab.label}
-                      </TabsTrigger>
-                    ))}
-                  </TabsList>
+            <div className="bg-card border border-border rounded-lg shadow-sm">
+              <div className="p-6">
+                <div className="border-l-4 border-airbus-primary pl-4">
+                  <h1 className="text-3xl font-bold text-foreground">{project.name}</h1>
+                  <p className="text-muted-foreground mt-2 text-lg">{project.description}</p>
+                  <div className="flex flex-wrap items-center gap-4 mt-4">
+                    <Badge variant={getStatusBadgeVariant(project.status)} className="text-sm">
+                      {React.createElement(getStatusIcon(project.status), { className: "h-3 w-3 mr-1" })}
+                      {project.status.replace('_', ' ')}
+                    </Badge>
+                    {project.start_date && (
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Calendar className="h-4 w-4" />
+                        {new Date(project.start_date).toLocaleDateString()} - {project.end_date ? new Date(project.end_date).toLocaleDateString() : 'Ongoing'}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              ) : null}
+              </div>
+            </div>
 
-              {/* Only render tab content for modules the user has access to */}
-              {canRead('overview') && (
-                <TabsContent value="overview" className="p-6">
-                  <ProjectAnalyticsDashboard projectId={id!} />
-                </TabsContent>
-              )}
+            {/* Tabs with permission-based visibility */}
+            <div className="bg-card border border-border rounded-lg shadow-sm overflow-hidden">
+              <Tabs defaultValue={allowedTabs.length > 0 ? allowedTabs[0].value : 'overview'} className="w-full">
+                {/* Show tabs only when there's more than one allowed tab */}
+                {allowedTabs.length > 1 ? (
+                  <div className="border-b border-border bg-muted/5">
+                    <TabsList className="w-full h-auto p-0 bg-transparent">
+                      {allowedTabs.map((tab) => (
+                        <TabsTrigger 
+                          key={tab.value}
+                          value={tab.value} 
+                          className="flex-1 data-[state=active]:bg-airbus-primary data-[state=active]:text-white"
+                        >
+                          {tab.label}
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
+                  </div>
+                ) : null}
 
-            </Tabs>
+                {/* Only render tab content for modules the user has access to */}
+                {canRead('overview') && (
+                  <TabsContent value="overview" className="p-6">
+                    <ProjectAnalyticsDashboard projectId={id!} />
+                  </TabsContent>
+                )}
+
+              </Tabs>
+            </div>
           </div>
         </div>
-      </div>
-    </DashboardLayout>
+      </DashboardLayout>
+    </AuthGuard>
   );
 };
 
