@@ -100,7 +100,7 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
         
         // Fetch team members for each team dynamically
         const teamsWithMembers = await Promise.all(
-          teams.map(async (team) => {
+          teams.map(async (team: Team) => {
             try {
               const membersResponse = await fetch(`/api/teams/${team.id}/members`);
               if (membersResponse.ok) {
