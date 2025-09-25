@@ -180,13 +180,15 @@ function DraggableTask({ task, stakeholders, onEdit, onDelete }: {
 }
 
 // Droppable Milestone Zone
-function DroppableMilestone({ milestone, tasks, stakeholders, onTaskUpdate, onEdit, onDelete }: {
+function DroppableMilestone({ milestone, tasks, stakeholders, onTaskUpdate, onEdit, onDelete, onMilestoneEdit, onMilestoneDelete }: {
   milestone: Milestone;
   tasks: Task[];
   stakeholders: Stakeholder[];
   onTaskUpdate: () => void;
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
+  onMilestoneEdit: (milestone: Milestone) => void;
+  onMilestoneDelete: (milestone: Milestone) => void;
 }) {
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -243,6 +245,26 @@ function DroppableMilestone({ milestone, tasks, stakeholders, onTaskUpdate, onEd
                 Due: {formatDate(milestone.due_date)}
               </div>
             </div>
+            <div className="flex gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onMilestoneEdit(milestone)}
+                className="h-8 w-8 p-0"
+                title="Edit milestone"
+              >
+                <Edit className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onMilestoneDelete(milestone)}
+                className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                title="Delete milestone"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
         <div className="flex gap-2 mt-4">
@@ -295,6 +317,8 @@ export function StatusManagementView({ projectId }: StatusManagementViewProps) {
   const [loading, setLoading] = useState(true);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
+  const [editingMilestone, setEditingMilestone] = useState<Milestone | null>(null);
+  const [deletingMilestone, setDeletingMilestone] = useState<Milestone | null>(null);
   const [editFormData, setEditFormData] = useState({
     title: '',
     description: '',
@@ -498,6 +522,37 @@ export function StatusManagementView({ projectId }: StatusManagementViewProps) {
     }
   };
 
+  const handleEditMilestone = (milestone: Milestone) => {
+    setEditingMilestone(milestone);
+  };
+
+  const handleDeleteMilestone = async () => {
+    if (!deletingMilestone) return;
+
+    try {
+      const response = await apiClient.deleteMilestone(deletingMilestone.project_id, deletingMilestone.id);
+      
+      if (!response.success) {
+        throw new Error(response.error || 'Failed to delete milestone');
+      }
+
+      toast({
+        title: "Success",
+        description: "Milestone deleted successfully",
+      });
+
+      setDeletingMilestone(null);
+      fetchData();
+    } catch (error) {
+      console.error('Error deleting milestone:', error);
+      toast({
+        title: "Error",
+        description: "Failed to delete milestone",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Group tasks by milestone
   const groupedTasks = milestones.map(milestone => ({
     milestone,
@@ -625,6 +680,8 @@ export function StatusManagementView({ projectId }: StatusManagementViewProps) {
               onTaskUpdate={fetchData}
               onEdit={handleEditTask}
               onDelete={setDeletingTask}
+              onMilestoneEdit={handleEditMilestone}
+              onMilestoneDelete={setDeletingMilestone}
             />
           ))}
         </div>
@@ -741,6 +798,35 @@ export function StatusManagementView({ projectId }: StatusManagementViewProps) {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteTask} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Edit Milestone Dialog */}
+      <MilestoneManagementDialog
+        projectId={projectId}
+        onMilestoneChange={fetchData}
+        triggerButton={
+          <div style={{ display: 'none' }} />
+        }
+        directCreate={false}
+      />
+
+      {/* Delete Milestone Dialog */}
+      <AlertDialog open={!!deletingMilestone} onOpenChange={() => setDeletingMilestone(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Milestone</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete "{deletingMilestone?.name}"? This action cannot be undone.
+              All tasks in this milestone will become unassigned.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteMilestone} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
