@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Plus, MoreHorizontal, Clock, User } from 'lucide-react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -268,6 +269,9 @@ export function KanbanView({ projectId }: KanbanViewProps) {
       return;
     }
 
+    // Permission checking will be handled by the API call
+    // If user doesn't have permissions, the updateTaskStatus function will show an error
+
     const taskId = active.id as string;
     const dropTargetId = over.id as string;
 
@@ -469,10 +473,16 @@ export function KanbanView({ projectId }: KanbanViewProps) {
               <h1 className="text-2xl font-semibold text-foreground">Kanban</h1>
               <p className="text-sm text-muted-foreground">Drag and drop tasks between status columns</p>
             </div>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Task
-            </Button>
+            <PermissionWrapper 
+              projectId={projectId} 
+              module="kanban" 
+              requiredPermission="write"
+            >
+              <Button>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Task
+              </Button>
+            </PermissionWrapper>
           </div>
         </div>
 
