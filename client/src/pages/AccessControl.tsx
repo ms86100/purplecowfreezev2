@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'wouter';
 import { useApiAuth } from '@/hooks/useApiAuth';
 import { apiClient } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
@@ -9,10 +10,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Trash2, Plus, Shield, Search, Users, Eye, Filter, UserCheck, Settings } from 'lucide-react';
+import { Trash2, Plus, Shield, Search, Users, Eye, Filter, UserCheck, Settings, User, LogOut } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
+import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { ProjectSidebar } from '@/components/ProjectSidebar';
+import { ProjectBadge } from '@/components/ProjectBadge';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface Project {
   id: string;
@@ -47,6 +53,7 @@ const MODULES = [
 
 export default function AccessControl() {
   const { user } = useApiAuth();
+  const [, setLocation] = useLocation();
   const [userRole, setUserRole] = useState<string | null>(null);
   const { toast } = useToast();
   const [projects, setProjects] = useState<Project[]>([]);
@@ -231,27 +238,159 @@ export default function AccessControl() {
     writePermissions: permissions.filter(p => p.access_level === 'write').length,
   };
 
+  // Use the first available project for sidebar context, or fallback
+  const sidebarProjectId = projects.length > 0 ? projects[0].id : '';
+
   if (userRole !== 'admin' && projects.length === 0) {
     return (
-      <div className="container mx-auto py-8">
-        <div className="flex items-center gap-2 mb-6">
-          <Shield className="h-6 w-6 text-brand-primary" />
-          <h1 className="text-3xl font-bold text-text-primary">Access Control</h1>
+      <SidebarProvider>
+        <div className="min-h-screen flex w-full flex-col">
+          {/* Header */}
+          <header className="h-16 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60 sticky top-0 z-50">
+            <div className="flex h-16 items-center justify-between px-6">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                    <div className="w-4 h-4 bg-primary-foreground rounded-sm"></div>
+                  </div>
+                  <div>
+                    <h1 className="text-lg font-semibold text-airbus-primary">Airbus Project Hub</h1>
+                    <p className="text-xs text-muted-foreground">Enterprise Platform</p>
+                  </div>
+                </div>
+                <div className="ml-8 flex items-center gap-4">
+                  <h2 className="text-base font-medium text-foreground">Access Control</h2>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-3">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                      <Avatar className="h-8 w-8">
+                        <AvatarFallback className="bg-muted text-muted-foreground text-sm">
+                          {user?.email?.charAt(0).toUpperCase() || 'U'}
+                        </AvatarFallback>
+                      </Avatar>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56" align="end" forceMount>
+                    <div className="flex items-center justify-start gap-2 p-2">
+                      <div className="flex flex-col space-y-1 leading-none">
+                        <p className="font-medium">{user?.email}</p>
+                      </div>
+                    </div>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => setLocation('/')}>
+                      <User className="mr-2 h-4 w-4" />
+                      Dashboard
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <Settings className="mr-2 h-4 w-4" />
+                      Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => setLocation('/auth')}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Sign out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+          </header>
+
+          <div className="flex flex-1">
+            <main className="flex-1 overflow-auto">
+              <div className="container mx-auto py-8">
+                <div className="flex items-center gap-2 mb-6">
+                  <Shield className="h-6 w-6 text-brand-primary" />
+                  <h1 className="text-3xl font-bold text-text-primary">Access Control</h1>
+                </div>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>No Projects Found</CardTitle>
+                    <CardDescription>
+                      You must be a project owner or administrator to manage access control.
+                    </CardDescription>
+                  </CardHeader>
+                </Card>
+              </div>
+            </main>
+          </div>
         </div>
-        <Card>
-          <CardHeader>
-            <CardTitle>No Projects Found</CardTitle>
-            <CardDescription>
-              You must be a project owner or administrator to manage access control.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
+      </SidebarProvider>
     );
   }
 
   return (
-    <div className="container mx-auto py-8 space-y-6">
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full flex-col">
+        {/* Header */}
+        <header className="h-16 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60 sticky top-0 z-50">
+          <div className="flex h-16 items-center justify-between px-6">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger className="h-6 w-6" />
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                  <div className="w-4 h-4 bg-primary-foreground rounded-sm"></div>
+                </div>
+                <div>
+                  <h1 className="text-lg font-semibold text-airbus-primary">Airbus Project Hub</h1>
+                  <p className="text-xs text-muted-foreground">Enterprise Platform</p>
+                </div>
+              </div>
+              <div className="ml-8 flex items-center gap-4">
+                <h2 className="text-base font-medium text-foreground">Access Control</h2>
+                {sidebarProjectId && (
+                  <div className="border-l border-border pl-4">
+                    <ProjectBadge projectId={sidebarProjectId} size="md" />
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="bg-muted text-muted-foreground text-sm">
+                        {user?.email?.charAt(0).toUpperCase() || 'U'}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <div className="flex items-center justify-start gap-2 p-2">
+                    <div className="flex flex-col space-y-1 leading-none">
+                      <p className="font-medium">{user?.email}</p>
+                    </div>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setLocation('/')}>
+                    <User className="mr-2 h-4 w-4" />
+                    Dashboard
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <Settings className="mr-2 h-4 w-4" />
+                    Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setLocation('/auth')}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+        </header>
+
+        <div className="flex flex-1">
+          {sidebarProjectId && <ProjectSidebar projectId={sidebarProjectId} />}
+          <main className="flex-1 overflow-auto">
+            <div className="container mx-auto py-8 space-y-6">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <Shield className="h-8 w-8 text-brand-primary" />
@@ -616,6 +755,10 @@ export default function AccessControl() {
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
   );
 }
