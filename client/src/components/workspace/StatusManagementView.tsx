@@ -394,7 +394,31 @@ export function StatusManagementView({ projectId }: StatusManagementViewProps) {
     if (!over || active.id === over.id) return;
 
     const taskId = active.id as string;
-    const newMilestoneId = over.id as string;
+    const overId = over.id as string;
+    
+    // Find the target milestone ID
+    let newMilestoneId: string;
+    
+    // Check if the drop target is a task (in which case we need to get its milestone)
+    const targetTask = tasks.find(task => task.id === overId);
+    if (targetTask) {
+      // Dropped on another task - use that task's milestone
+      newMilestoneId = targetTask.milestone_id || '';
+    } else {
+      // Check if the drop target is a milestone
+      const targetMilestone = milestones.find(milestone => milestone.id === overId);
+      if (targetMilestone) {
+        newMilestoneId = targetMilestone.id;
+      } else {
+        // If overId is 'unassigned', handle it
+        if (overId === 'unassigned') {
+          newMilestoneId = '';
+        } else {
+          console.error('Invalid drop target:', overId);
+          return;
+        }
+      }
+    }
     
     try {
       const response = await apiClient.updateTask(taskId, { milestoneId: newMilestoneId });
