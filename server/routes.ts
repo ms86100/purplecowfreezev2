@@ -1962,10 +1962,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/milestone-service/projects/:projectId/milestones/:milestoneId", async (req, res) => {
     try {
       const milestoneId = req.params.milestoneId;
+      
+      // Ensure due_date is properly formatted as a date string (YYYY-MM-DD)
+      let dueDate = req.body.dueDate;
+      if (dueDate && typeof dueDate === 'string') {
+        // If it's already in YYYY-MM-DD format, keep it
+        // If it's a different format, convert it
+        const dateObj = new Date(dueDate);
+        if (!isNaN(dateObj.getTime())) {
+          dueDate = dateObj.toISOString().split('T')[0]; // Convert to YYYY-MM-DD
+        }
+      }
+      
       const updateData = {
         name: req.body.name,
         description: req.body.description,
-        due_date: req.body.dueDate,
+        due_date: dueDate,
         status: req.body.status,
         updated_at: new Date().toISOString()
       };
