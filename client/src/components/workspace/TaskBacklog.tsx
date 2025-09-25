@@ -528,15 +528,30 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
 
   // Import from Jira
   const handleImportFromJira = async () => {
-    console.log("=== FRONTEND IMPORT START ===");
-    console.log("Project ID:", projectId);
-    console.log("Token exists:", !!localStorage.getItem('token'));
-    
+    if (!integration) {
+      toast({
+        title: "No Jira Integration",
+        description: "Please configure Jira integration first in the Jira Sync module",
+        variant: "destructive"
+      });
+      return;
+    }
+
     try {
+      const token = getAuthToken();
+      if (!token) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to import from Jira",
+          variant: "destructive"
+        });
+        return;
+      }
+
       const response = await fetch(`/api/jira-service/projects/${projectId}/import-from-jira`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         }
       });
@@ -593,10 +608,20 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
     try {
       const selectedItemsArray = Array.from(selectedItems);
       
+      const token = getAuthToken();
+      if (!token) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to export to Jira",
+          variant: "destructive"
+        });
+        return;
+      }
+
       const response = await fetch(`/api/jira-service/projects/${projectId}/bulk-export-to-jira`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
