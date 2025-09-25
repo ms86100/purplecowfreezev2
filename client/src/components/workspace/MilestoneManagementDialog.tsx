@@ -18,6 +18,7 @@ interface MilestoneManagementDialogProps {
   onMilestoneChange: () => void;
   triggerButton?: React.ReactNode;
   directCreate?: boolean; // If true, opens create dialog directly
+  initialEditMilestone?: Milestone | null; // Milestone to edit when component loads
 }
 
 interface Milestone {
@@ -46,7 +47,7 @@ const statusOptions = [
   { value: 'blocked', label: 'Blocked', color: 'bg-red-500' }
 ];
 
-export function MilestoneManagementDialog({ projectId, onMilestoneChange, triggerButton, directCreate = false }: MilestoneManagementDialogProps) {
+export function MilestoneManagementDialog({ projectId, onMilestoneChange, triggerButton, directCreate = false, initialEditMilestone = null }: MilestoneManagementDialogProps) {
   const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
@@ -71,6 +72,20 @@ export function MilestoneManagementDialog({ projectId, onMilestoneChange, trigge
       }
     }
   }, [isOpen, projectId, directCreate]);
+
+  // Handle initial edit milestone
+  useEffect(() => {
+    if (initialEditMilestone) {
+      setEditingMilestone(initialEditMilestone);
+      setFormData({
+        name: initialEditMilestone.name,
+        description: initialEditMilestone.description || '',
+        dueDate: initialEditMilestone.due_date,
+        status: initialEditMilestone.status
+      });
+      setIsOpen(true);
+    }
+  }, [initialEditMilestone]);
 
   const fetchMilestones = async () => {
     try {

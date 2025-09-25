@@ -371,8 +371,8 @@ export function StatusManagementView({ projectId }: StatusManagementViewProps) {
       if (stakeholdersResponse.success) {
         const stakeholderData = Array.isArray(stakeholdersResponse.data) 
           ? stakeholdersResponse.data 
-          : (stakeholdersResponse.data?.stakeholders && Array.isArray(stakeholdersResponse.data.stakeholders))
-            ? stakeholdersResponse.data.stakeholders
+          : (stakeholdersResponse.data && typeof stakeholdersResponse.data === 'object' && 'stakeholders' in stakeholdersResponse.data)
+            ? (stakeholdersResponse.data as any).stakeholders || []
             : [];
         setStakeholders(stakeholderData);
       }
@@ -807,11 +807,15 @@ export function StatusManagementView({ projectId }: StatusManagementViewProps) {
       {/* Edit Milestone Dialog */}
       <MilestoneManagementDialog
         projectId={projectId}
-        onMilestoneChange={fetchData}
+        onMilestoneChange={() => {
+          setEditingMilestone(null);
+          fetchData();
+        }}
         triggerButton={
           <div style={{ display: 'none' }} />
         }
         directCreate={false}
+        initialEditMilestone={editingMilestone}
       />
 
       {/* Delete Milestone Dialog */}
