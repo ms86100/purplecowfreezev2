@@ -3167,12 +3167,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (projectBudget) {
         const categoriesResult = await db.select().from(budgetCategories).where(eq(budgetCategories.project_budget_id, projectBudget.id));
         
-        // Get spending entries for each category
+        // Get spending entries for each category and calculate actual spent amounts
         const categoriesWithSpending = await Promise.all(
           categoriesResult.map(async (category) => {
             const spendingEntries = await db.select().from(budgetSpending).where(eq(budgetSpending.budget_category_id, category.id));
+            
+            // Calculate total spent from actual spending entries
+            const actualAmountSpent = spendingEntries.reduce((total, spending) => {
+              return total + parseFloat(String(spending.amount || 0));
+            }, 0);
+            
+            // Update the category's amount_spent field in the database with actual calculated value
+            if (actualAmountSpent !== parseFloat(String(category.amount_spent || 0))) {
+              await db.update(budgetCategories)
+                .set({ 
+                  amount_spent: String(actualAmountSpent),
+                  updated_at: new Date()
+                })
+                .where(eq(budgetCategories.id, category.id));
+            }
+            
             return {
               ...category,
+              amount_spent: String(actualAmountSpent), // Use calculated amount
               budget_spending: spendingEntries
             };
           })
