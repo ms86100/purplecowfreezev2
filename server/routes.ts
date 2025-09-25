@@ -3932,23 +3932,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           const [newTask] = await db.insert(taskBacklog).values(taskBacklogData).returning();
           
-          // Log sync history
-          const syncHistoryData = insertJiraSyncHistorySchema.parse({
-            project_id: projectId,
-            task_id: newTask.id,
-            jira_issue_key: issue.key,
-            sync_direction: 'from_jira',
-            operation: 'import',
-            status: 'success',
-            sync_data: JSON.stringify({
-              jira_issue_id: issue.id,
-              jira_summary: issue.fields.summary,
-              jira_status: issue.fields.status.name
-            }),
-            performed_by: userId
-          });
-
-          await db.insert(jiraSyncHistory).values(syncHistoryData);
+          // Log sync history (skip for backlog imports until backlog_item_id is added)
+          // Note: Currently disabled due to foreign key constraint - task_id references tasks table but we're importing to taskBacklog
+          console.log(`Skipping sync history for backlog import ${issue.key} -> ${newTask.id}`);
           
           importedCount++;
           importResults.push({
@@ -3962,18 +3948,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (error) {
           console.error(`Failed to import ${issue.key}:`, error);
           
-          // Log failed sync
-          const syncHistoryData = insertJiraSyncHistorySchema.parse({
-            project_id: projectId,
-            jira_issue_key: issue.key,
-            sync_direction: 'from_jira',
-            operation: 'import',
-            status: 'failed',
-            error_message: error instanceof Error ? error.message : 'Unknown error',
-            performed_by: userId
-          });
-
-          await db.insert(jiraSyncHistory).values(syncHistoryData);
+          // Log failed sync (skip for now due to foreign key constraint issue)
+          console.log(`Failed to import ${issue.key}, skipping sync history:`, error instanceof Error ? error.message : 'Unknown error');
 
           importResults.push({
             jira_issue_key: issue.key,

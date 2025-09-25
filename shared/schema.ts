@@ -713,6 +713,7 @@ export const jiraSyncHistory = pgTable("jira_sync_history", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   project_id: uuid("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   task_id: uuid("task_id").references(() => tasks.id, { onDelete: "cascade" }),
+  backlog_item_id: uuid("backlog_item_id").references(() => taskBacklog.id, { onDelete: "cascade" }),
   jira_issue_key: text("jira_issue_key"),
   sync_direction: text("sync_direction").notNull(), // 'to_jira', 'from_jira', 'bidirectional'
   operation: text("operation").notNull(), // 'create', 'update', 'status_change'
