@@ -96,8 +96,38 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
       setLoading(true);
       const response = await apiClient.getTeams(projectId);
       if (response.success) {
+        const teams = response.data || [];
         
-        setTeams(response.data || []);
+        // Fetch team members for each team dynamically
+        const teamsWithMembers = await Promise.all(
+          teams.map(async (team) => {
+            try {
+              const membersResponse = await fetch(`/api/teams/${team.id}/members`);
+              if (membersResponse.ok) {
+                const membersData = await membersResponse.json();
+                return {
+                  ...team,
+                  members: membersData.success ? membersData.data : [],
+                  member_count: membersData.success ? membersData.data.length : 0
+                };
+              }
+              return {
+                ...team,
+                members: [],
+                member_count: 0
+              };
+            } catch (error) {
+              console.error(`Error fetching members for team ${team.id}:`, error);
+              return {
+                ...team,
+                members: [],
+                member_count: 0
+              };
+            }
+          })
+        );
+        
+        setTeams(teamsWithMembers);
       } else {
         console.error('Failed to fetch teams:', response.error);
         toast({ title: 'Error', description: 'Failed to fetch teams', variant: 'destructive' });
@@ -253,7 +283,7 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
         work_mode: teamMemberForm.work_mode
       };
 
-      const response = await fetch(`/api/projects/${projectId}/teams/${selectedTeamId}/members`, {
+      const response = await fetch(`/api/teams/${selectedTeamId}/members`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -297,7 +327,7 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
         work_mode: teamMemberForm.work_mode
       };
 
-      const response = await fetch(`/api/projects/${projectId}/teams/${selectedTeamId}/members/${editingTeamMember.id}`, {
+      const response = await fetch(`/api/teams/${selectedTeamId}/members/${editingTeamMember.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json'
@@ -331,7 +361,7 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
 
   const handleDeleteTeamMember = async (teamId: string, memberId: string, memberName: string) => {
     try {
-      const response = await fetch(`/api/projects/${projectId}/teams/${teamId}/members/${memberId}`, {
+      const response = await fetch(`/api/teams/${teamId}/members/${memberId}`, {
         method: 'DELETE'
       });
 
