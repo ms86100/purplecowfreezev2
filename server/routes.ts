@@ -13,7 +13,7 @@ import { JiraService, defaultJiraFieldMapping } from "./services/jiraService";
 import { insertMigrationJobSchema, projects, insertProjectSchema, budgetTypeConfig, projectBudgets, budgetCategories, budgetSpending, budgetReceipts, insertBudgetCategorySchema, insertBudgetSpendingSchema, tasks, milestones, stakeholders, riskRegister, projectDiscussions, discussionActionItems, discussionChangeLog, projectMembers, taskBacklog, teams, teamMembers, teamCapacityIterations, teamCapacityMembers, iterationWeeks, weeklyAvailability, insertTaskSchema, insertMilestoneSchema, insertStakeholderSchema, insertRiskSchema, insertProjectDiscussionSchema, insertDiscussionActionItemSchema, insertProjectMemberSchema, insertTaskBacklogSchema, insertTeamSchema, insertTeamMemberSchema, insertTeamCapacityIterationSchema, insertTeamCapacityMemberSchema, insertIterationWeekSchema, insertWeeklyAvailabilitySchema, users, retrospectives, retrospectiveColumns, retrospectiveCards, retrospectiveActionItems, retrospectiveCardVotes, insertRetrospectiveSchema, insertRetrospectiveColumnSchema, insertRetrospectiveCardSchema, insertRetrospectiveActionItemSchema, jiraIntegrations, jiraSyncHistory, insertJiraIntegrationSchema, insertJiraSyncHistorySchema } from "@shared/schema";
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { eq, and, exists, or, isNull, desc, gte, lte, sum, count, isNotNull, inArray, like, sql } from 'drizzle-orm';
+import { eq, and, exists, or, isNull, desc, gte, lte, sum, count, isNotNull, inArray, like, sql, ne } from 'drizzle-orm';
 import { db } from './db';
 
 const upload = multer({ 
@@ -1651,7 +1651,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/task-backlog-service/projects/:projectId/backlog", async (req, res) => {
     try {
       const projectId = req.params.projectId;
-      const backlogItems = await db.select().from(taskBacklog).where(eq(taskBacklog.project_id, projectId));
+      const backlogItems = await db.select().from(taskBacklog)
+        .where(and(eq(taskBacklog.project_id, projectId), ne(taskBacklog.status, 'done')));
       
       res.json({
         success: true,
@@ -1669,7 +1670,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/backlog-service/projects/:projectId/backlog", async (req, res) => {
     try {
       const projectId = req.params.projectId;
-      const backlogItems = await db.select().from(taskBacklog).where(eq(taskBacklog.project_id, projectId));
+      const backlogItems = await db.select().from(taskBacklog)
+        .where(and(eq(taskBacklog.project_id, projectId), ne(taskBacklog.status, 'done')));
       
       res.json({
         success: true,
