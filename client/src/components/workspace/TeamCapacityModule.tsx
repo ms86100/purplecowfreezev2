@@ -520,54 +520,54 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
                       
                       {/* Team Members List */}
                       {(team.members || []).length > 0 ? (
-                        <div className="grid gap-3 mb-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4">
                           {(team.members || []).map(member => (
-                            <Card key={member.id} className="p-3">
+                            <Card key={member.id} className="p-2">
                               <div className="flex items-center justify-between">
-                                <div>
-                                  <h4 className="font-medium">{member.display_name || member.member_name}</h4>
-                                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                    <span>{member.role}</span>
+                                <div className="flex-1 min-w-0">
+                                  <h4 className="font-medium text-sm truncate">{member.display_name || member.member_name}</h4>
+                                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                    <span className="truncate">{member.role}</span>
+                                    <span className="font-medium text-primary">{member.default_availability_percent}%</span>
                                   </div>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                  <div className="text-right mr-3">
-                                    <div className="font-medium">{member.default_availability_percent}%</div>
-                                    <p className="text-sm text-muted-foreground">availability</p>
-                                  </div>
-                                  <div className="flex gap-1">
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => openEditTeamMember(team.id, member)}
-                                    >
-                                      <Edit2 className="h-4 w-4" />
-                                    </Button>
-                                    <AlertDialog>
-                                      <AlertDialogTrigger asChild>
-                                        <Button variant="outline" size="sm">
-                                          <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                      </AlertDialogTrigger>
-                                      <AlertDialogContent>
-                                        <AlertDialogHeader>
-                                          <AlertDialogTitle>Remove Team Member</AlertDialogTitle>
-                                          <AlertDialogDescription>
-                                            Are you sure you want to remove {member.member_name} from the team? This action cannot be undone.
-                                          </AlertDialogDescription>
-                                        </AlertDialogHeader>
-                                        <AlertDialogFooter>
-                                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                          <AlertDialogAction 
-                                            onClick={() => handleDeleteTeamMember(team.id, member.id, member.member_name)}
-                                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                          >
-                                            Remove Member
-                                          </AlertDialogAction>
-                                        </AlertDialogFooter>
-                                      </AlertDialogContent>
-                                    </AlertDialog>
-                                  </div>
+                                <div className="flex items-center gap-1 ml-2">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => openEditTeamMember(team.id, member)}
+                                    className="h-7 w-7 p-0"
+                                  >
+                                    <Edit2 className="h-3 w-3" />
+                                  </Button>
+                                  <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                      <Button 
+                                        variant="ghost" 
+                                        size="sm"
+                                        className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                      <AlertDialogHeader>
+                                        <AlertDialogTitle>Remove Team Member</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                          Are you sure you want to remove {member.display_name || member.member_name} from the team? This action cannot be undone.
+                                        </AlertDialogDescription>
+                                      </AlertDialogHeader>
+                                      <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction 
+                                          onClick={() => handleDeleteTeamMember(team.id, member.id, member.display_name || member.member_name)}
+                                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                        >
+                                          Remove Member
+                                        </AlertDialogAction>
+                                      </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                  </AlertDialog>
                                 </div>
                               </div>
                             </Card>
