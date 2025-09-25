@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
@@ -445,12 +446,18 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
             Jira Task Sync
           </div>
           <Dialog open={isConfigOpen} onOpenChange={setIsConfigOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" size="sm" data-testid="button-configure-jira">
-                <Settings className="h-4 w-4 mr-2" />
-                Configure
-              </Button>
-            </DialogTrigger>
+            <PermissionWrapper 
+              projectId={projectId} 
+              module="jira_task_sync" 
+              requiredPermission="write"
+            >
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm" data-testid="button-configure-jira">
+                  <Settings className="h-4 w-4 mr-2" />
+                  Configure
+                </Button>
+              </DialogTrigger>
+            </PermissionWrapper>
             <DialogContent className="max-w-2xl">
               <DialogHeader>
                 <DialogTitle>Configure Jira Integration</DialogTitle>
@@ -541,9 +548,15 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
             <p className="text-muted-foreground mb-4">
               Configure Jira integration to enable bi-directional task synchronization
             </p>
-            <Button onClick={() => setIsConfigOpen(true)} data-testid="button-setup-jira">
-              Set up Jira Integration
-            </Button>
+            <PermissionWrapper 
+              projectId={projectId} 
+              module="jira_task_sync" 
+              requiredPermission="write"
+            >
+              <Button onClick={() => setIsConfigOpen(true)} data-testid="button-setup-jira">
+                Set up Jira Integration
+              </Button>
+            </PermissionWrapper>
           </div>
         ) : (
           <Tabs defaultValue="status" className="w-full">
@@ -636,68 +649,86 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
                 <Separator />
                 <h3 className="font-medium text-sm">Sync Operations</h3>
                 <div className="grid grid-cols-3 gap-3">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleImportFromJira()}
-                    disabled={isSyncing}
-                    className="flex-1"
-                    data-testid="button-import-from-jira"
+                  <PermissionWrapper 
+                    projectId={projectId} 
+                    module="jira_task_sync" 
+                    requiredPermission="write"
                   >
-                    {isSyncing ? (
-                      <>
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                        Syncing...
-                      </>
-                    ) : (
-                      <>
-                        <Clock className="h-4 w-4 mr-2" />
-                        Import from Jira
-                      </>
-                    )}
-                  </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleImportFromJira()}
+                      disabled={isSyncing}
+                      className="flex-1"
+                      data-testid="button-import-from-jira"
+                    >
+                      {isSyncing ? (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                          Syncing...
+                        </>
+                      ) : (
+                        <>
+                          <Clock className="h-4 w-4 mr-2" />
+                          Import from Jira
+                        </>
+                      )}
+                    </Button>
+                  </PermissionWrapper>
                   
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleExportToJira()}
-                    disabled={isSyncing}
-                    className="flex-1"
-                    data-testid="button-export-to-jira"
+                  <PermissionWrapper 
+                    projectId={projectId} 
+                    module="jira_task_sync" 
+                    requiredPermission="write"
                   >
-                    {isSyncing ? (
-                      <>
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                        Syncing...
-                      </>
-                    ) : (
-                      <>
-                        <ExternalLink className="h-4 w-4 mr-2" />
-                        Export to Jira
-                      </>
-                    )}
-                  </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleExportToJira()}
+                      disabled={isSyncing}
+                      className="flex-1"
+                      data-testid="button-export-to-jira"
+                    >
+                      {isSyncing ? (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                          Syncing...
+                        </>
+                      ) : (
+                        <>
+                          <ExternalLink className="h-4 w-4 mr-2" />
+                          Export to Jira
+                        </>
+                      )}
+                    </Button>
+                  </PermissionWrapper>
                   
-                  <Button
-                    variant="default"
-                    size="sm"
-                    onClick={() => handleFullSync()}
-                    disabled={isSyncing}
-                    className="flex-1"
-                    data-testid="button-full-sync"
+                  <PermissionWrapper 
+                    projectId={projectId} 
+                    module="jira_task_sync" 
+                    requiredPermission="write"
                   >
-                    {isSyncing ? (
-                      <>
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                        Syncing...
-                      </>
-                    ) : (
-                      <>
-                        <RefreshCw className="h-4 w-4 mr-2" />
-                        Full Sync
-                      </>
-                    )}
-                  </Button>
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={() => handleFullSync()}
+                      disabled={isSyncing}
+                      className="flex-1"
+                      data-testid="button-full-sync"
+                    >
+                      {isSyncing ? (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                          Syncing...
+                        </>
+                      ) : (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2" />
+                          Full Sync
+                        </>
+                      )}
+                    </Button>
+                  </PermissionWrapper>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   <strong>Import from Jira:</strong> Brings your Jira issues (SAG-1, SAG-2, etc.) into this project's backlog<br />
