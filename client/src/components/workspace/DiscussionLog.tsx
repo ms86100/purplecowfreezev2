@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { useApiAuth } from '@/hooks/useApiAuth';
 import { useToast } from '@/hooks/use-toast';
 import { apiClient } from '@/services/api';
@@ -483,12 +484,18 @@ export function DiscussionLog({ projectId, projectName }: DiscussionLogProps) {
           <p className="text-muted-foreground">Manage project discussions for {projectName}</p>
         </div>
         <Dialog open={showDiscussionDialog} onOpenChange={setShowDiscussionDialog}>
-          <DialogTrigger asChild>
-            <Button onClick={resetDiscussionForm}>
-              <Plus className="h-4 w-4 mr-2" />
-              New Discussion
-            </Button>
-          </DialogTrigger>
+          <PermissionWrapper 
+            projectId={projectId} 
+            module="discussions" 
+            requiredPermission="write"
+          >
+            <DialogTrigger asChild>
+              <Button onClick={resetDiscussionForm}>
+                <Plus className="h-4 w-4 mr-2" />
+                New Discussion
+              </Button>
+            </DialogTrigger>
+          </PermissionWrapper>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle>
@@ -652,19 +659,30 @@ export function DiscussionLog({ projectId, projectName }: DiscussionLogProps) {
                         <Users className="h-4 w-4 mr-1" />
                         View
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => openEditDiscussion(discussion)}
+                      <PermissionWrapper 
+                        projectId={projectId} 
+                        module="discussions" 
+                        requiredPermission="write"
                       >
-                        <Edit2 className="h-4 w-4" />
-                      </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="outline" size="sm">
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openEditDiscussion(discussion)}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </Button>
+                      </PermissionWrapper>
+                      <PermissionWrapper 
+                        projectId={projectId} 
+                        module="discussions" 
+                        requiredPermission="write"
+                      >
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="outline" size="sm">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
                             <AlertDialogTitle>Delete Discussion</AlertDialogTitle>
@@ -679,7 +697,8 @@ export function DiscussionLog({ projectId, projectName }: DiscussionLogProps) {
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
-                      </AlertDialog>
+                        </AlertDialog>
+                      </PermissionWrapper>
                     </div>
                   </div>
                   <p className="text-sm text-muted-foreground">
@@ -702,12 +721,18 @@ export function DiscussionLog({ projectId, projectName }: DiscussionLogProps) {
                   <div className="flex items-center justify-between">
                     <CardTitle>Action Items for: {selectedDiscussion.meeting_title}</CardTitle>
                     <Dialog open={showActionItemDialog} onOpenChange={setShowActionItemDialog}>
-                      <DialogTrigger asChild>
-                        <Button onClick={resetActionItemForm}>
-                          <Plus className="h-4 w-4 mr-2" />
-                          Add Action Item
-                        </Button>
-                      </DialogTrigger>
+                      <PermissionWrapper 
+                        projectId={projectId} 
+                        module="discussions" 
+                        requiredPermission="write"
+                      >
+                        <DialogTrigger asChild>
+                          <Button onClick={resetActionItemForm}>
+                            <Plus className="h-4 w-4 mr-2" />
+                            Add Action Item
+                          </Button>
+                        </DialogTrigger>
+                      </PermissionWrapper>
                       <DialogContent className="max-w-lg">
                         <DialogHeader>
                           <DialogTitle>
@@ -821,33 +846,50 @@ export function DiscussionLog({ projectId, projectName }: DiscussionLogProps) {
                           </div>
                           <div className="flex items-center gap-2">
                             {actionItem.status !== 'completed' && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => convertToBacklog(actionItem)}
-                                title="Convert to Backlog Item"
+                              <PermissionWrapper 
+                                projectId={projectId} 
+                                module="discussions" 
+                                requiredPermission="write"
                               >
-                                <ArrowRight className="h-4 w-4" />
-                              </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => convertToBacklog(actionItem)}
+                                  title="Convert to Backlog Item"
+                                >
+                                  <ArrowRight className="h-4 w-4" />
+                                </Button>
+                              </PermissionWrapper>
                             )}
                             {actionItem.status === 'completed' && (
                               <Badge variant="secondary" className="text-xs">
                                 Converted
                               </Badge>
                             )}
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openEditActionItem(actionItem)}
+                            <PermissionWrapper 
+                              projectId={projectId} 
+                              module="discussions" 
+                              requiredPermission="write"
                             >
-                              <Edit2 className="h-4 w-4" />
-                            </Button>
-                            <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                <Button variant="outline" size="sm">
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </AlertDialogTrigger>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => openEditActionItem(actionItem)}
+                              >
+                                <Edit2 className="h-4 w-4" />
+                              </Button>
+                            </PermissionWrapper>
+                            <PermissionWrapper 
+                              projectId={projectId} 
+                              module="discussions" 
+                              requiredPermission="write"
+                            >
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button variant="outline" size="sm">
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
                                   <AlertDialogTitle>Delete Action Item</AlertDialogTitle>
@@ -862,7 +904,8 @@ export function DiscussionLog({ projectId, projectName }: DiscussionLogProps) {
                                   </AlertDialogAction>
                                 </AlertDialogFooter>
                               </AlertDialogContent>
-                            </AlertDialog>
+                              </AlertDialog>
+                            </PermissionWrapper>
                           </div>
                         </div>
                       ))}
