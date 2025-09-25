@@ -3728,7 +3728,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           task_id: req.params.taskId,
           sync_direction: 'to_jira',
           operation: 'create',
-          status: 'error',
+          status: 'failed',
           error_message: error instanceof Error ? error.message : 'Unknown error',
           performed_by: req.user.id
         });
@@ -3968,7 +3968,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             jira_issue_key: issue.key,
             sync_direction: 'from_jira',
             operation: 'import',
-            status: 'error',
+            status: 'failed',
             error_message: error instanceof Error ? error.message : 'Unknown error',
             performed_by: userId
           });
@@ -3977,7 +3977,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           importResults.push({
             jira_issue_key: issue.key,
-            status: 'error',
+            status: 'failed',
             error: error instanceof Error ? error.message : 'Unknown error'
           });
         }
@@ -4144,7 +4144,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             task_id: task.id,
             sync_direction: 'to_jira',
             operation: 'export',
-            status: 'error',
+            status: 'failed',
             error_message: error instanceof Error ? error.message : 'Unknown error',
             performed_by: userId
           });
@@ -4153,7 +4153,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           exportResults.push({
             task_id: task.id,
-            status: 'error',
+            status: 'failed',
             error: error instanceof Error ? error.message : 'Unknown error'
           });
         }
