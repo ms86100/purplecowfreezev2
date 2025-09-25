@@ -3181,16 +3181,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               return total + parseFloat(String(spending.amount || 0));
             }, 0);
             
-            console.log(`💰 Budget calculation for category ${category.name}:`, {
-              categoryId: category.id,
-              currentAmountSpent: category.amount_spent,
-              calculatedAmountSpent: actualAmountSpent,
-              spendingEntriesCount: spendingEntries.length
-            });
-            
-            // Always update the category's amount_spent field with calculated value
-            if (actualAmountSpent > 0 || parseFloat(String(category.amount_spent || 0)) !== 0) {
-              console.log(`🔄 Updating amount_spent for category ${category.name} to ${actualAmountSpent}`);
+            // Update the category's amount_spent field with calculated value for consistency
+            if (actualAmountSpent !== parseFloat(String(category.amount_spent || 0))) {
               await db.update(budgetCategories)
                 .set({ 
                   amount_spent: String(actualAmountSpent),
