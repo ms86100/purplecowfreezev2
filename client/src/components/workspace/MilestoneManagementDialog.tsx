@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Calendar, CheckCircle } from 'lucide-react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -269,10 +270,16 @@ export function MilestoneManagementDialog({ projectId, onMilestoneChange, trigge
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between">
               <span>Milestone Management</span>
-              <Button onClick={() => setIsCreateDialogOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Milestone
-              </Button>
+              <PermissionWrapper 
+                projectId={projectId} 
+                module="roadmap" 
+                requiredPermission="write"
+              >
+                <Button onClick={() => setIsCreateDialogOpen(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Milestone
+                </Button>
+              </PermissionWrapper>
             </DialogTitle>
           </DialogHeader>
 
@@ -283,12 +290,18 @@ export function MilestoneManagementDialog({ projectId, onMilestoneChange, trigge
           ) : milestones.length === 0 ? (
             <div className="text-center py-8">
               <div className="text-muted-foreground">No milestones found</div>
-              <Button 
-                className="mt-4" 
-                onClick={() => setIsCreateDialogOpen(true)}
+              <PermissionWrapper 
+                projectId={projectId} 
+                module="roadmap" 
+                requiredPermission="write"
               >
-                Create Your First Milestone
-              </Button>
+                <Button 
+                  className="mt-4" 
+                  onClick={() => setIsCreateDialogOpen(true)}
+                >
+                  Create Your First Milestone
+                </Button>
+              </PermissionWrapper>
             </div>
           ) : (
             <div className="space-y-4">
@@ -317,19 +330,30 @@ export function MilestoneManagementDialog({ projectId, onMilestoneChange, trigge
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => startEdit(milestone)}
+                        <PermissionWrapper 
+                          projectId={projectId} 
+                          module="roadmap" 
+                          requiredPermission="write"
                         >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="outline" size="sm">
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                          </AlertDialogTrigger>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => startEdit(milestone)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </PermissionWrapper>
+                        <PermissionWrapper 
+                          projectId={projectId} 
+                          module="roadmap" 
+                          requiredPermission="write"
+                        >
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="outline" size="sm">
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                              </Button>
+                            </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
                               <AlertDialogTitle>Delete Milestone</AlertDialogTitle>
@@ -349,6 +373,7 @@ export function MilestoneManagementDialog({ projectId, onMilestoneChange, trigge
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
+                        </PermissionWrapper>
                       </div>
                     </div>
                   </CardHeader>
