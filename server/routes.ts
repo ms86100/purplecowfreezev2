@@ -3570,6 +3570,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all permissions (for access control page)
+  app.get("/api/access-service/permissions", verifyToken, async (req, res) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({
+          success: false,
+          error: "User not authenticated"
+        });
+      }
+
+      // Fetch all module permissions with user and project information
+      const permissions = await db.select({
+        id: modulePermissions.id,
+        project_id: modulePermissions.project_id,
+        project_name: projects.name,
+        user_id: modulePermissions.user_id,
+        user_email: users.email,
+        module: modulePermissions.module,
+        access_level: modulePermissions.access_level,
+        granted_by: modulePermissions.granted_by,
+        created_at: modulePermissions.created_at
+      }).from(modulePermissions)
+        .innerJoin(projects, eq(modulePermissions.project_id, projects.id))
+        .innerJoin(users, eq(modulePermissions.user_id, users.id))
+        .orderBy(modulePermissions.created_at);
+
+      res.json({
+        success: true,
+        data: {
+          permissions: permissions
+        }
+      });
+    } catch (error) {
+      console.error('Error fetching permissions:', error);
+      res.status(500).json({ 
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to fetch permissions" 
+      });
+    }
+  });
+
   // Grant module permissions (frontend expected endpoint)
   app.post("/api/access-service/permissions/grant", async (req, res) => {
     try {
