@@ -1495,6 +1495,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Workspace service - Update action item
+  app.put("/api/workspace-service/projects/:projectId/action-items/:actionItemId", async (req, res) => {
+    try {
+      const projectId = req.params.projectId;
+      const actionItemId = req.params.actionItemId;
+      
+      // Parse and validate the update data
+      const updateData = insertDiscussionActionItemSchema.partial().parse(req.body);
+      
+      // Update action item with project scoping by joining with discussion
+      const updatedActionItem = await db.update(discussionActionItems)
+        .set(updateData)
+        .where(
+          and(
+            eq(discussionActionItems.id, actionItemId),
+            exists(
+              db.select().from(projectDiscussions)
+                .where(
+                  and(
+                    eq(projectDiscussions.id, discussionActionItems.discussion_id),
+                    eq(projectDiscussions.project_id, projectId)
+                  )
+                )
+            )
+          )
+        )
+        .returning();
+        
+      if (updatedActionItem.length === 0) {
+        return res.status(404).json({
+          success: false,
+          error: "Action item not found or not accessible"
+        });
+      }
+      
+      res.json({
+        success: true,
+        data: {
+          message: "Action item updated successfully",
+          actionItem: updatedActionItem[0]
+        }
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to update action item" 
+      });
+    }
+  });
+
   // Workspace service - Delete action item
   app.delete("/api/workspace-service/projects/:projectId/action-items/:actionItemId", async (req, res) => {
     try {
