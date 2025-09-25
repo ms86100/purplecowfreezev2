@@ -1963,8 +1963,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const milestoneId = req.params.milestoneId;
       
+      console.log('Milestone update request body:', req.body);
+      
       // Ensure due_date is properly formatted as a date string (YYYY-MM-DD)
-      let dueDate = req.body.dueDate;
+      let dueDate = req.body.due_date || req.body.dueDate; // Handle both snake_case and camelCase
+      console.log('Original due date value:', dueDate, 'type:', typeof dueDate);
+      
       if (dueDate && typeof dueDate === 'string') {
         // If it's already in YYYY-MM-DD format, keep it
         // If it's a different format, convert it
@@ -1974,13 +1978,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      const updateData = {
-        name: req.body.name,
-        description: req.body.description,
-        due_date: dueDate,
-        status: req.body.status,
-        updated_at: new Date().toISOString()
-      };
+      console.log('Processed due date:', dueDate);
+      
+      const updateData: any = {};
+      
+      // Only include fields that are provided
+      if (req.body.name !== undefined) updateData.name = req.body.name;
+      if (req.body.description !== undefined) updateData.description = req.body.description;
+      if (dueDate !== undefined) updateData.due_date = dueDate;
+      if (req.body.status !== undefined) updateData.status = req.body.status;
+      
+      // Let the database handle updated_at with its default value
+      
+      console.log('Update data object:', updateData);
       
       const updatedMilestone = await db.update(milestones)
         .set(updateData)
