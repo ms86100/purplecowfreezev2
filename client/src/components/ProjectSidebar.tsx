@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation } from 'wouter';
 import { Calendar, LayoutGrid, Users, Settings, ArrowLeft, AlertTriangle, MessageCircle, BarChart3, RotateCcw, Shield, Activity, DollarSign, Link } from 'lucide-react';
-import { AccessControlDialog } from '@/components/access-control/AccessControlDialog';
 import { AuditLogView } from '@/components/audit/AuditLogView';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useModulePermissions, ModuleName } from '@/hooks/useModulePermissions';
@@ -204,16 +203,15 @@ export function ProjectSidebar({ projectId }: ProjectSidebarProps) {
             })
           )}
           
-          {/* Access Control moved to main navigation */}
-          <AccessControlDialog 
-            projectId={projectId} 
-            trigger={
-              <button className="flex items-center gap-3 px-4 py-3 mx-3 rounded-xl text-sm font-medium transition-all duration-300 text-sidebar-foreground hover:bg-gradient-to-r hover:from-airbus-light hover:to-airbus-primary/10 hover:text-airbus-primary hover:scale-[1.01] hover:shadow-md w-full text-left group">
-                <Shield className="h-4 w-4 flex-shrink-0" />
-                <span className="truncate">Access Control</span>
-              </button>
-            } 
-          />
+          {/* Access Control link to dedicated page */}
+          <Button
+            variant="ghost"
+            onClick={() => setLocation('/access-control')}
+            className="flex items-center gap-3 px-4 py-3 mx-3 rounded-xl text-sm font-medium transition-all duration-300 w-full justify-start group text-sidebar-foreground hover:bg-gradient-to-r hover:from-airbus-light hover:to-airbus-primary/10 hover:text-airbus-primary hover:scale-[1.01] hover:shadow-md"
+          >
+            <Shield className="h-4 w-4 flex-shrink-0" />
+            <span className="truncate">Access Control</span>
+          </Button>
         </nav>
       </div>
 

@@ -9,8 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Trash2, Plus, Shield } from 'lucide-react';
+import { Trash2, Plus, Shield, Search, Users, Eye, Filter, UserCheck, Settings } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Separator } from '@/components/ui/separator';
 
 interface Project {
   id: string;
@@ -30,16 +32,17 @@ interface ModulePermission {
 }
 
 const MODULES = [
-  { name: 'overview', label: 'Overview' },
-  { name: 'tasks_milestones', label: 'Tasks & Milestones' },
-  { name: 'roadmap', label: 'Roadmap' },
-  { name: 'kanban', label: 'Kanban' },
-  { name: 'stakeholders', label: 'Stakeholders' },
-  { name: 'risk_register', label: 'Risk Register' },
-  { name: 'discussions', label: 'Discussions' },
-  { name: 'task_backlog', label: 'Task Backlog' },
-  { name: 'team_capacity', label: 'Team Capacity' },
-  { name: 'retrospectives', label: 'Retrospectives' },
+  { name: 'overview', label: 'Overview', description: 'Project overview and analytics dashboard' },
+  { name: 'budget', label: 'Budget', description: 'Budget allocation and expense tracking' },
+  { name: 'tasks_milestones', label: 'Tasks & Milestones', description: 'Task management and milestone tracking' },
+  { name: 'roadmap', label: 'Roadmap', description: 'Project roadmap and timeline view' },
+  { name: 'kanban', label: 'Kanban', description: 'Kanban board for task management' },
+  { name: 'stakeholders', label: 'Stakeholders', description: 'Stakeholder management and communication' },
+  { name: 'risk_register', label: 'Risk Register', description: 'Risk identification and mitigation' },
+  { name: 'discussions', label: 'Discussions', description: 'Team discussions and communication logs' },
+  { name: 'task_backlog', label: 'Task Backlog', description: 'Product backlog and user stories' },
+  { name: 'team_capacity', label: 'Team Capacity', description: 'Team capacity planning and tracking' },
+  { name: 'retrospectives', label: 'Retrospectives', description: 'Sprint retrospectives and action items' },
 ];
 
 export default function AccessControl() {
@@ -53,6 +56,10 @@ export default function AccessControl() {
   const [selectedProject, setSelectedProject] = useState('');
   const [selectedModules, setSelectedModules] = useState<string[]>([]);
   const [selectedAccess, setSelectedAccess] = useState<'read' | 'write'>('read');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterProject, setFilterProject] = useState('all');
+  const [filterAccess, setFilterAccess] = useState('all');
+  const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
     if (user) {
@@ -194,6 +201,36 @@ export default function AccessControl() {
     }
   };
 
+  // Filter permissions based on search and filter criteria
+  const filteredPermissions = permissions.filter(permission => {
+    const matchesSearch = 
+      permission.user_email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      permission.project_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      MODULES.find(m => m.name === permission.module)?.label.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesProject = filterProject === 'all' || permission.project_id === filterProject;
+    const matchesAccess = filterAccess === 'all' || permission.access_level === filterAccess;
+    
+    return matchesSearch && matchesProject && matchesAccess;
+  });
+
+  // Group permissions by user for better visualization
+  const groupedPermissions = filteredPermissions.reduce((acc, permission) => {
+    if (!acc[permission.user_email]) {
+      acc[permission.user_email] = [];
+    }
+    acc[permission.user_email].push(permission);
+    return acc;
+  }, {} as Record<string, ModulePermission[]>);
+
+  // Get statistics
+  const stats = {
+    totalUsers: Object.keys(groupedPermissions).length,
+    totalPermissions: permissions.length,
+    readPermissions: permissions.filter(p => p.access_level === 'read').length,
+    writePermissions: permissions.filter(p => p.access_level === 'write').length,
+  };
+
   if (userRole !== 'admin' && projects.length === 0) {
     return (
       <div className="container mx-auto py-8">
@@ -215,150 +252,370 @@ export default function AccessControl() {
 
   return (
     <div className="container mx-auto py-8 space-y-6">
-      <div className="flex items-center gap-2 mb-6">
-        <Shield className="h-6 w-6 text-brand-primary" />
-        <h1 className="text-3xl font-bold text-text-primary">Access Control</h1>
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <Shield className="h-8 w-8 text-brand-primary" />
+          <div>
+            <h1 className="text-3xl font-bold text-text-primary">Access Control</h1>
+            <p className="text-text-muted">Manage team access and permissions across all projects</p>
+          </div>
+        </div>
+        
+        {/* Quick Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Card className="p-3">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-brand-primary">{stats.totalUsers}</div>
+              <div className="text-xs text-text-muted">Users</div>
+            </div>
+          </Card>
+          <Card className="p-3">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">{stats.writePermissions}</div>
+              <div className="text-xs text-text-muted">Write Access</div>
+            </div>
+          </Card>
+          <Card className="p-3">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-blue-600">{stats.readPermissions}</div>
+              <div className="text-xs text-text-muted">Read Access</div>
+            </div>
+          </Card>
+          <Card className="p-3">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-text-primary">{projects.length}</div>
+              <div className="text-xs text-text-muted">Projects</div>
+            </div>
+          </Card>
+        </div>
       </div>
 
-      {/* Grant Access Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Grant Module Access</CardTitle>
-          <CardDescription>
-            Invite collaborators and assign specific module permissions
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Input
-              placeholder="User email"
-              value={userEmail}
-              onChange={(e) => setUserEmail(e.target.value)}
-            />
-            <Select value={selectedProject} onValueChange={setSelectedProject}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select project" />
-              </SelectTrigger>
-              <SelectContent>
-                {projects.map((project) => (
-                  <SelectItem key={project.id} value={project.id}>
-                    {project.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={selectedAccess} onValueChange={(value: 'read' | 'write') => setSelectedAccess(value)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="read">Read</SelectItem>
-                <SelectItem value="write">Write</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div className="space-y-3">
-            <Label className="text-sm font-medium">Select Modules</Label>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-              {MODULES.map((module) => (
-                <div key={module.name} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={module.name}
-                    checked={selectedModules.includes(module.name)}
-                    onCheckedChange={(checked) => {
-                      if (checked) {
-                        setSelectedModules([...selectedModules, module.name]);
-                      } else {
-                        setSelectedModules(selectedModules.filter(m => m !== module.name));
-                      }
-                    }}
-                  />
-                  <Label 
-                    htmlFor={module.name}
-                    className="text-sm font-normal cursor-pointer"
-                  >
-                    {module.label}
-                  </Label>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="overview" className="flex items-center gap-2">
+            <Eye className="h-4 w-4" />
+            Overview
+          </TabsTrigger>
+          <TabsTrigger value="grant" className="flex items-center gap-2">
+            <UserCheck className="h-4 w-4" />
+            Grant Access
+          </TabsTrigger>
+          <TabsTrigger value="manage" className="flex items-center gap-2">
+            <Settings className="h-4 w-4" />
+            Manage Permissions
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="mt-6">
+          <div className="space-y-6">
+            {/* Search and Filters */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="h-5 w-5" />
+                  Team Access Overview
+                </CardTitle>
+                <CardDescription>
+                  See who has access to what across all your projects
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-col md:flex-row gap-4 mb-6">
+                  <div className="flex-1">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                      <Input
+                        placeholder="Search users, projects, or modules..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                  </div>
+                  <Select value={filterProject} onValueChange={setFilterProject}>
+                    <SelectTrigger className="w-48">
+                      <SelectValue placeholder="Filter by project" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Projects</SelectItem>
+                      {projects.map((project) => (
+                        <SelectItem key={project.id} value={project.id}>
+                          {project.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={filterAccess} onValueChange={setFilterAccess}>
+                    <SelectTrigger className="w-32">
+                      <SelectValue placeholder="Access level" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Access</SelectItem>
+                      <SelectItem value="read">Read Only</SelectItem>
+                      <SelectItem value="write">Write Access</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-              ))}
-            </div>
-            {selectedModules.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-2">
-                {selectedModules.map(module => (
-                  <Badge key={module} variant="secondary">
-                    {MODULES.find(m => m.name === module)?.label}
-                  </Badge>
-                ))}
-              </div>
-            )}
-          </div>
 
-          <Button onClick={grantAccess} disabled={loading} className="w-full">
-            <Plus className="h-4 w-4 mr-2" />
-            Grant Access to {selectedModules.length} Module{selectedModules.length !== 1 ? 's' : ''}
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* Current Permissions */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Current Permissions</CardTitle>
-          <CardDescription>
-            Manage existing module permissions for all projects
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>User Email</TableHead>
-                <TableHead>Project</TableHead>
-                <TableHead>Module</TableHead>
-                <TableHead>Access Level</TableHead>
-                <TableHead>Granted Date</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {permissions.map((permission) => (
-                <TableRow key={permission.id}>
-                  <TableCell className="font-medium">{permission.user_email}</TableCell>
-                  <TableCell>{permission.project_name}</TableCell>
-                  <TableCell>
-                    {MODULES.find(m => m.name === permission.module)?.label || permission.module}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={permission.access_level === 'write' ? 'default' : 'secondary'}>
-                      {permission.access_level}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {new Date(permission.created_at).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => removePermission(permission.id)}
+                {/* User Groups */}
+                {Object.keys(groupedPermissions).length === 0 ? (
+                  <div className="text-center py-12">
+                    <Users className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No permissions found</h3>
+                    <p className="text-gray-500 mb-4">
+                      {searchTerm || filterProject !== 'all' || filterAccess !== 'all' 
+                        ? 'Try adjusting your search or filters'
+                        : 'No team members have been granted access yet'
+                      }
+                    </p>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setActiveTab('grant')}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      Grant First Access
                     </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {permissions.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-text-muted">
-                    No permissions granted yet
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {Object.entries(groupedPermissions).map(([email, userPermissions]) => (
+                      <Card key={email} className="p-4">
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-brand-primary rounded-full flex items-center justify-center text-white font-medium">
+                              {email.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                              <h4 className="font-medium">{email}</h4>
+                              <p className="text-sm text-text-muted">
+                                {userPermissions.length} permission{userPermissions.length !== 1 ? 's' : ''} • {
+                                  userPermissions.filter(p => p.access_level === 'write').length
+                                } with write access
+                              </p>
+                            </div>
+                          </div>
+                          <Badge variant="secondary">
+                            Active Member
+                          </Badge>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                          {userPermissions.map(permission => (
+                            <div key={permission.id} className="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                              <div className="flex items-center gap-2">
+                                {permission.access_level === 'write' ? (
+                                  <Shield className="h-4 w-4 text-green-500" />
+                                ) : (
+                                  <Eye className="h-4 w-4 text-blue-500" />
+                                )}
+                                <div>
+                                  <div className="text-sm font-medium">
+                                    {MODULES.find(m => m.name === permission.module)?.label || permission.module}
+                                  </div>
+                                  <div className="text-xs text-text-muted">{permission.project_name}</div>
+                                  <Badge 
+                                    variant={permission.access_level === 'write' ? 'default' : 'secondary'} 
+                                    className="text-xs h-5 mt-1"
+                                  >
+                                    {permission.access_level === 'write' ? 'Write' : 'Read'}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => removePermission(permission.id)}
+                                className="h-8 w-8 p-0 hover:bg-red-100 hover:text-red-600"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="grant" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Grant Module Access</CardTitle>
+              <CardDescription>
+                Invite collaborators and assign specific module permissions
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Input
+                  placeholder="User email"
+                  value={userEmail}
+                  onChange={(e) => setUserEmail(e.target.value)}
+                />
+                <Select value={selectedProject} onValueChange={setSelectedProject}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select project" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {projects.map((project) => (
+                      <SelectItem key={project.id} value={project.id}>
+                        {project.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={selectedAccess} onValueChange={(value: 'read' | 'write') => setSelectedAccess(value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="read">Read Only</SelectItem>
+                    <SelectItem value="write">Read & Write</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label className="text-base font-medium">Select Modules</Label>
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => setSelectedModules(MODULES.map(m => m.name))}
+                    >
+                      Select All
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => setSelectedModules([])}
+                    >
+                      Clear All
+                    </Button>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {MODULES.map((module) => (
+                    <div key={module.name} className="border rounded-lg p-4 space-y-2">
+                      <div className="flex items-center space-x-2">
+                        <Checkbox
+                          id={module.name}
+                          checked={selectedModules.includes(module.name)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setSelectedModules([...selectedModules, module.name]);
+                            } else {
+                              setSelectedModules(selectedModules.filter(m => m !== module.name));
+                            }
+                          }}
+                        />
+                        <Label 
+                          htmlFor={module.name}
+                          className="font-medium cursor-pointer"
+                        >
+                          {module.label}
+                        </Label>
+                      </div>
+                      <p className="text-sm text-text-muted">{module.description}</p>
+                    </div>
+                  ))}
+                </div>
+                
+                {selectedModules.length > 0 && (
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <h4 className="font-medium mb-2">Selected Modules ({selectedModules.length})</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedModules.map(module => (
+                        <Badge key={module} variant="secondary" className="flex items-center gap-1">
+                          {MODULES.find(m => m.name === module)?.label}
+                          <button
+                            onClick={() => setSelectedModules(selectedModules.filter(m => m !== module))}
+                            className="ml-1 hover:text-red-600"
+                          >
+                            ×
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <Button onClick={grantAccess} disabled={loading} className="w-full" size="lg">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Grant {selectedAccess === 'write' ? 'Write' : 'Read'} Access to {selectedModules.length} Module{selectedModules.length !== 1 ? 's' : ''}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="manage" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>All Permissions</CardTitle>
+              <CardDescription>
+                Detailed view of all permissions across projects
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>User</TableHead>
+                    <TableHead>Project</TableHead>
+                    <TableHead>Module</TableHead>
+                    <TableHead>Access Level</TableHead>
+                    <TableHead>Granted Date</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredPermissions.map((permission) => (
+                    <TableRow key={permission.id}>
+                      <TableCell className="font-medium">{permission.user_email}</TableCell>
+                      <TableCell>{permission.project_name}</TableCell>
+                      <TableCell>
+                        {MODULES.find(m => m.name === permission.module)?.label || permission.module}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={permission.access_level === 'write' ? 'default' : 'secondary'}>
+                          {permission.access_level === 'write' ? 'Write' : 'Read'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {new Date(permission.created_at).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => removePermission(permission.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {filteredPermissions.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-text-muted">
+                        No permissions found
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
