@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { useApiAuth } from '@/hooks/useApiAuth';
 import { useToast } from '@/hooks/use-toast';
 import { apiClient } from '@/services/api';
@@ -343,10 +344,16 @@ export function RetrospectiveView({ projectId }: RetrospectiveViewProps) {
             Enhanced Analytics
           </Button>
           <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-            <Button onClick={() => setShowCreateDialog(true)}>
-              <Plus className="h-4 w-4 mr-2" />
-              New Retrospective
-            </Button>
+            <PermissionWrapper 
+              projectId={projectId} 
+              module="retrospectives" 
+              requiredPermission="write"
+            >
+              <Button onClick={() => setShowCreateDialog(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                New Retrospective
+              </Button>
+            </PermissionWrapper>
             <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Create Retrospective</DialogTitle>
@@ -425,13 +432,19 @@ export function RetrospectiveView({ projectId }: RetrospectiveViewProps) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem 
-                        onClick={() => confirmDelete(retro)}
-                        className="text-destructive"
+                      <PermissionWrapper 
+                        projectId={projectId} 
+                        module="retrospectives" 
+                        requiredPermission="write"
                       >
-                        <Trash2 className="h-4 w-4 mr-2" />
-                        Delete
-                      </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => confirmDelete(retro)}
+                          className="text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Delete
+                        </DropdownMenuItem>
+                      </PermissionWrapper>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -450,10 +463,16 @@ export function RetrospectiveView({ projectId }: RetrospectiveViewProps) {
             <p className="text-muted-foreground text-center mb-4">
               Create your first retrospective to start collecting team feedback.
             </p>
-            <Button onClick={() => setShowCreateDialog(true)}>
-              <Plus className="h-4 w-4 mr-2" />
-              Create First Retrospective
-            </Button>
+            <PermissionWrapper 
+              projectId={projectId} 
+              module="retrospectives" 
+              requiredPermission="write"
+            >
+              <Button onClick={() => setShowCreateDialog(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Create First Retrospective
+              </Button>
+            </PermissionWrapper>
           </CardContent>
         </Card>
       )}
