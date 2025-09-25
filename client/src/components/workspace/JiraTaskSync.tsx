@@ -47,6 +47,16 @@ interface JiraSyncHistory {
   created_at: string;
 }
 
+interface ExistingCredentials {
+  jira_base_url: string;
+  jira_email: string;
+  latest_project_key: string;
+  projects: Array<{
+    project_id: string;
+    jira_project_key: string;
+  }>;
+}
+
 interface JiraTaskSyncProps {
   projectId: string;
 }
@@ -68,6 +78,7 @@ const getAuthToken = (): string | null => {
 export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
   const [integration, setIntegration] = useState<JiraIntegration | null>(null);
   const [syncHistory, setSyncHistory] = useState<JiraSyncHistory[]>([]);
+  const [existingCredentials, setExistingCredentials] = useState<ExistingCredentials[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const [isTestingConnection, setIsTestingConnection] = useState(false);
@@ -75,6 +86,8 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
   const [isSyncing, setIsSyncing] = useState(false);
   const [isUnsyncDialogOpen, setIsUnsyncDialogOpen] = useState(false);
   const [taskToUnsync, setTaskToUnsync] = useState<string | null>(null);
+  const [useExistingCredentials, setUseExistingCredentials] = useState(false);
+  const [selectedCredentials, setSelectedCredentials] = useState<ExistingCredentials | null>(null);
   const [formData, setFormData] = useState({
     jira_base_url: '',
     jira_email: '',
@@ -86,6 +99,7 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
   useEffect(() => {
     fetchIntegration();
     fetchSyncHistory();
+    fetchExistingCredentials();
   }, [projectId]);
 
   const fetchIntegration = async () => {
@@ -138,6 +152,26 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
       }
     } catch (error) {
       console.error('Error fetching sync history:', error);
+    }
+  };
+
+  const fetchExistingCredentials = async () => {
+    try {
+      const token = getAuthToken();
+      if (!token) return;
+      
+      const response = await fetch('/api/jira-service/user/existing-credentials', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const result = await response.json();
+      
+      if (result.success && result.data) {
+        setExistingCredentials(result.data);
+      }
+    } catch (error) {
+      console.error('Error fetching existing credentials:', error);
     }
   };
 
@@ -199,7 +233,70 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
     }
   };
 
+  const copyExistingCredentials = async () => {
+    if (!selectedCredentials || !formData.jira_project_key) {
+      toast({
+        title: "Missing Information",
+        description: "Please select credentials and enter a Jira project key",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const token = getAuthToken();
+      if (!token) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to copy credentials",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      const response = await fetch(`/api/jira-service/projects/${projectId}/copy-credentials`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          source_base_url: selectedCredentials.jira_base_url,
+          source_email: selectedCredentials.jira_email,
+          jira_project_key: formData.jira_project_key
+        })
+      });
+      const result = await response.json();
+      
+      if (result.success) {
+        toast({
+          title: "Credentials Copied",
+          description: "Jira credentials have been successfully copied to this project"
+        });
+        setIsConfigOpen(false);
+        fetchIntegration();
+      } else {
+        toast({
+          title: "Copy Failed",
+          description: result.error || "Failed to copy credentials",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to copy Jira credentials",
+        variant: "destructive"
+      });
+    }
+  };
+
   const saveConfiguration = async () => {
+    if (useExistingCredentials) {
+      await copyExistingCredentials();
+      return;
+    }
+
     if (!formData.jira_base_url || !formData.jira_email || !formData.jira_api_token || !formData.jira_project_key) {
       toast({
         title: "Missing Fields",
@@ -448,7 +545,7 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
           <Dialog open={isConfigOpen} onOpenChange={setIsConfigOpen}>
             <PermissionWrapper 
               projectId={projectId} 
-              module="jira_task_sync" 
+              module="jira_sync" 
               requiredPermission="write"
             >
               <DialogTrigger asChild>
@@ -463,69 +560,138 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
                 <DialogTitle>Configure Jira Integration</DialogTitle>
               </DialogHeader>
               <div className="space-y-4">
-                <Alert>
-                  <AlertTriangle className="h-4 w-4" />
-                  <AlertDescription>
-                    You'll need to generate a Jira API token from your Atlassian account settings. 
-                    Visit{' '}
-                    <a 
-                      href="https://id.atlassian.com/manage-profile/security/api-tokens" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-primary underline"
-                    >
-                      Atlassian API Tokens
-                    </a>
-                    {' '}to create one.
-                  </AlertDescription>
-                </Alert>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="jira_base_url">Jira Base URL *</Label>
-                    <Input
-                      id="jira_base_url"
-                      value={formData.jira_base_url}
-                      onChange={(e) => setFormData(prev => ({ ...prev, jira_base_url: e.target.value }))}
-                      placeholder="https://yourcompany.atlassian.net"
-                      data-testid="input-jira-url"
-                    />
+                {existingCredentials.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        id="use-existing"
+                        checked={useExistingCredentials}
+                        onCheckedChange={(checked) => {
+                          setUseExistingCredentials(checked);
+                          if (checked && existingCredentials.length === 1) {
+                            setSelectedCredentials(existingCredentials[0]);
+                            setFormData(prev => ({
+                              ...prev,
+                              jira_project_key: existingCredentials[0].latest_project_key
+                            }));
+                          }
+                        }}
+                      />
+                      <Label htmlFor="use-existing" className="font-medium">
+                        Use existing Jira credentials
+                      </Label>
+                    </div>
+                    
+                    {useExistingCredentials && (
+                      <div className="space-y-3 p-4 border rounded-lg bg-muted/50">
+                        <Label>Select existing credentials:</Label>
+                        <div className="space-y-2">
+                          {existingCredentials.map((cred, index) => (
+                            <div
+                              key={index}
+                              className={`p-3 border rounded cursor-pointer transition-colors ${
+                                selectedCredentials === cred
+                                  ? 'border-primary bg-primary/10'
+                                  : 'border-border hover:bg-muted'
+                              }`}
+                              onClick={() => {
+                                setSelectedCredentials(cred);
+                                setFormData(prev => ({
+                                  ...prev,
+                                  jira_project_key: cred.latest_project_key
+                                }));
+                              }}
+                            >
+                              <div className="font-medium">{cred.jira_base_url}</div>
+                              <div className="text-sm text-muted-foreground">{cred.jira_email}</div>
+                              <div className="text-xs text-muted-foreground">
+                                Used in {cred.projects.length} project{cred.projects.length !== 1 ? 's' : ''}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <div>
+                          <Label htmlFor="jira_project_key_existing">Jira Project Key *</Label>
+                          <Input
+                            id="jira_project_key_existing"
+                            value={formData.jira_project_key}
+                            onChange={(e) => setFormData(prev => ({ ...prev, jira_project_key: e.target.value }))}
+                            placeholder="PROJ"
+                            data-testid="input-project-key-existing"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <div>
-                    <Label htmlFor="jira_project_key">Project Key *</Label>
-                    <Input
-                      id="jira_project_key"
-                      value={formData.jira_project_key}
-                      onChange={(e) => setFormData(prev => ({ ...prev, jira_project_key: e.target.value }))}
-                      placeholder="PROJ"
-                      data-testid="input-project-key"
-                    />
-                  </div>
-                </div>
-                
-                <div>
-                  <Label htmlFor="jira_email">Email *</Label>
-                  <Input
-                    id="jira_email"
-                    type="email"
-                    value={formData.jira_email}
-                    onChange={(e) => setFormData(prev => ({ ...prev, jira_email: e.target.value }))}
-                    placeholder="your-email@company.com"
-                    data-testid="input-jira-email"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="jira_api_token">API Token *</Label>
-                  <Input
-                    id="jira_api_token"
-                    type="password"
-                    value={formData.jira_api_token}
-                    onChange={(e) => setFormData(prev => ({ ...prev, jira_api_token: e.target.value }))}
-                    placeholder="Your Jira API token"
-                    data-testid="input-api-token"
-                  />
-                </div>
+                )}
+
+                {!useExistingCredentials && (
+                  <>
+                    <Alert>
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertDescription>
+                        You'll need to generate a Jira API token from your Atlassian account settings. 
+                        Visit{' '}
+                        <a 
+                          href="https://id.atlassian.com/manage-profile/security/api-tokens" 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-primary underline"
+                        >
+                          Atlassian API Tokens
+                        </a>
+                        {' '}to create one.
+                      </AlertDescription>
+                    </Alert>
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="jira_base_url">Jira Base URL *</Label>
+                        <Input
+                          id="jira_base_url"
+                          value={formData.jira_base_url}
+                          onChange={(e) => setFormData(prev => ({ ...prev, jira_base_url: e.target.value }))}
+                          placeholder="https://yourcompany.atlassian.net"
+                          data-testid="input-jira-url"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="jira_project_key">Project Key *</Label>
+                        <Input
+                          id="jira_project_key"
+                          value={formData.jira_project_key}
+                          onChange={(e) => setFormData(prev => ({ ...prev, jira_project_key: e.target.value }))}
+                          placeholder="PROJ"
+                          data-testid="input-project-key"
+                        />
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="jira_email">Email *</Label>
+                      <Input
+                        id="jira_email"
+                        type="email"
+                        value={formData.jira_email}
+                        onChange={(e) => setFormData(prev => ({ ...prev, jira_email: e.target.value }))}
+                        placeholder="your-email@company.com"
+                        data-testid="input-jira-email"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="jira_api_token">API Token *</Label>
+                      <Input
+                        id="jira_api_token"
+                        type="password"
+                        value={formData.jira_api_token}
+                        onChange={(e) => setFormData(prev => ({ ...prev, jira_api_token: e.target.value }))}
+                        placeholder="Your Jira API token"
+                        data-testid="input-api-token"
+                      />
+                    </div>
+                  </>
+                )}
                 
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" onClick={() => setIsConfigOpen(false)}>
@@ -550,7 +716,7 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
             </p>
             <PermissionWrapper 
               projectId={projectId} 
-              module="jira_task_sync" 
+              module="jira_sync" 
               requiredPermission="write"
             >
               <Button onClick={() => setIsConfigOpen(true)} data-testid="button-setup-jira">
@@ -651,7 +817,7 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
                 <div className="grid grid-cols-3 gap-3">
                   <PermissionWrapper 
                     projectId={projectId} 
-                    module="jira_task_sync" 
+                    module="jira_sync" 
                     requiredPermission="write"
                   >
                     <Button
@@ -678,7 +844,7 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
                   
                   <PermissionWrapper 
                     projectId={projectId} 
-                    module="jira_task_sync" 
+                    module="jira_sync" 
                     requiredPermission="write"
                   >
                     <Button
@@ -705,7 +871,7 @@ export function JiraTaskSync({ projectId }: JiraTaskSyncProps) {
                   
                   <PermissionWrapper 
                     projectId={projectId} 
-                    module="jira_task_sync" 
+                    module="jira_sync" 
                     requiredPermission="write"
                   >
                     <Button

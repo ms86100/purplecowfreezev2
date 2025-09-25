@@ -3657,6 +3657,164 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ================== Jira Integration API ==================
 
+  // Get user's existing Jira credentials from other projects
+  app.get("/api/jira-service/user/existing-credentials", verifyToken, async (req, res) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({
+          success: false,
+          error: "User not authenticated"
+        });
+      }
+
+      // Get all Jira integrations created by this user
+      const userIntegrations = await db.select({
+        id: jiraIntegrations.id,
+        project_id: jiraIntegrations.project_id,
+        jira_base_url: jiraIntegrations.jira_base_url,
+        jira_email: jiraIntegrations.jira_email,
+        jira_project_key: jiraIntegrations.jira_project_key,
+        created_at: jiraIntegrations.created_at
+      }).from(jiraIntegrations)
+        .innerJoin(projects, eq(jiraIntegrations.project_id, projects.id))
+        .where(eq(jiraIntegrations.created_by, userId))
+        .orderBy(jiraIntegrations.created_at);
+
+      // Group by unique credential combinations (base_url + email)
+      const credentialGroups = userIntegrations.reduce((acc, integration) => {
+        const key = `${integration.jira_base_url}|${integration.jira_email}`;
+        if (!acc[key]) {
+          acc[key] = {
+            jira_base_url: integration.jira_base_url,
+            jira_email: integration.jira_email,
+            projects: [],
+            latest_project_key: integration.jira_project_key,
+            created_at: integration.created_at
+          };
+        }
+        acc[key].projects.push({
+          project_id: integration.project_id,
+          jira_project_key: integration.jira_project_key
+        });
+        // Keep the most recent project key
+        if (integration.created_at > acc[key].created_at) {
+          acc[key].latest_project_key = integration.jira_project_key;
+          acc[key].created_at = integration.created_at;
+        }
+        return acc;
+      }, {} as Record<string, any>);
+
+      res.json({
+        success: true,
+        data: Object.values(credentialGroups)
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to get existing credentials"
+      });
+    }
+  });
+
+  // Copy existing Jira credentials to new project
+  app.post("/api/jira-service/projects/:projectId/copy-credentials", verifyToken, async (req, res) => {
+    try {
+      const { projectId } = req.params;
+      const { source_base_url, source_email, jira_project_key } = req.body;
+      const userId = req.user?.id;
+
+      if (!userId) {
+        return res.status(401).json({
+          success: false,
+          error: "User not authenticated"
+        });
+      }
+
+      if (!source_base_url || !source_email || !jira_project_key) {
+        return res.status(400).json({
+          success: false,
+          error: "Source base URL, email, and project key are required"
+        });
+      }
+
+      // Find the source integration
+      const sourceIntegration = await db.select()
+        .from(jiraIntegrations)
+        .where(
+          and(
+            eq(jiraIntegrations.created_by, userId),
+            eq(jiraIntegrations.jira_base_url, source_base_url),
+            eq(jiraIntegrations.jira_email, source_email)
+          )
+        )
+        .limit(1);
+
+      if (sourceIntegration.length === 0) {
+        return res.status(404).json({
+          success: false,
+          error: "Source Jira credentials not found"
+        });
+      }
+
+      const source = sourceIntegration[0];
+
+      // Test the connection with existing credentials for the new project key
+      const jiraService = new JiraService(source.jira_base_url, source.jira_email, source.jira_api_token, jira_project_key);
+      const connectionTest = await jiraService.testConnection();
+      
+      if (!connectionTest.success) {
+        return res.status(400).json({
+          success: false,
+          error: `Jira connection failed: ${connectionTest.error}. Your stored credentials may have expired.`
+        });
+      }
+
+      // Check if integration already exists for this project
+      const existingIntegration = await db.select()
+        .from(jiraIntegrations)
+        .where(eq(jiraIntegrations.project_id, projectId))
+        .limit(1);
+
+      const integrationData = {
+        project_id: projectId,
+        jira_base_url: source.jira_base_url,
+        jira_email: source.jira_email,
+        jira_api_token: source.jira_api_token,
+        jira_project_key: jira_project_key,
+        jira_project_id: null,
+        enabled: true,
+        sync_enabled: false,
+        auto_sync: false,
+        field_mapping: source.field_mapping || JSON.stringify(defaultJiraFieldMapping),
+        created_by: userId
+      };
+
+      if (existingIntegration.length > 0) {
+        // Update existing integration
+        await db.update(jiraIntegrations)
+          .set({
+            ...integrationData,
+            updated_at: new Date()
+          })
+          .where(eq(jiraIntegrations.project_id, projectId));
+      } else {
+        // Create new integration
+        await db.insert(jiraIntegrations).values(integrationData);
+      }
+
+      res.json({
+        success: true,
+        data: { message: "Jira credentials copied successfully" }
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to copy credentials"
+      });
+    }
+  });
+
   // Get Jira integration settings for a project
   app.get("/api/jira-service/projects/:projectId/integration", verifyToken, async (req, res) => {
     try {
