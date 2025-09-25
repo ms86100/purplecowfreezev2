@@ -77,17 +77,26 @@ export function MilestoneManagementDialog({ projectId, onMilestoneChange, trigge
           dueDate: initialEditMilestone.due_date,
           status: initialEditMilestone.status
         });
+        setIsCreateDialogOpen(true);
+        setIsOpen(false);
       } else {
         fetchMilestones();
       }
     }
   }, [isOpen, projectId, directCreate, directEdit, initialEditMilestone]);
 
-  // Handle initial edit milestone (for non-direct edit mode)
+  // Handle initial edit milestone - for direct edit, skip main dialog
   useEffect(() => {
-    if (initialEditMilestone && !directEdit) {
-      setIsOpen(true);
-    } else if (initialEditMilestone && directEdit) {
+    if (initialEditMilestone && directEdit) {
+      setEditingMilestone(initialEditMilestone);
+      setFormData({
+        name: initialEditMilestone.name,
+        description: initialEditMilestone.description || '',
+        dueDate: initialEditMilestone.due_date,
+        status: initialEditMilestone.status
+      });
+      setIsCreateDialogOpen(true);
+    } else if (initialEditMilestone && !directEdit) {
       setIsOpen(true);
     }
   }, [initialEditMilestone, directEdit]);
