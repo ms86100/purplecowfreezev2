@@ -137,6 +137,11 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
   const [showViewDialog, setShowViewDialog] = useState(false);
   const [editingIteration, setEditingIteration] = useState<CapacityIteration | null>(null);
   
+  // Team member management state
+  const [showTeamMemberDialog, setShowTeamMemberDialog] = useState(false);
+  const [editingTeamMember, setEditingTeamMember] = useState<TeamMember | null>(null);
+  const [selectedTeamId, setSelectedTeamId] = useState<string>('');
+  
   // Form state for iteration
   const [iterationForm, setIterationForm] = useState({
     iteration_name: '',
@@ -163,6 +168,14 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
     team_name: '',
     description: '',
     members: [] as TeamMember[]
+  });
+
+  // Form state for team member management
+  const [teamMemberForm, setTeamMemberForm] = useState({
+    display_name: '',
+    role: '',
+    email: '',
+    work_mode: 'office'
   });
 
   useEffect(() => {
@@ -704,6 +717,185 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
       toast({
         title: "Error",
         description: `Failed to create team: ${error}`,
+        variant: "destructive"
+      });
+    }
+  };
+
+  // Team member management functions
+  const resetTeamMemberForm = () => {
+    setTeamMemberForm({
+      display_name: '',
+      role: '',
+      email: '',
+      work_mode: 'office'
+    });
+  };
+
+  const openAddTeamMember = (teamId: string) => {
+    setSelectedTeamId(teamId);
+    setEditingTeamMember(null);
+    resetTeamMemberForm();
+    setShowTeamMemberDialog(true);
+  };
+
+  const openEditTeamMember = (teamId: string, member: TeamMember) => {
+    setSelectedTeamId(teamId);
+    setEditingTeamMember(member);
+    setTeamMemberForm({
+      display_name: member.member_name,
+      role: member.role,
+      email: member.stakeholder_id || '',
+      work_mode: member.work_mode
+    });
+    setShowTeamMemberDialog(true);
+  };
+
+  const handleAddTeamMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const token = getAuthToken();
+    if (!token) {
+      toast({
+        title: "Authentication Error", 
+        description: "Please log in again to continue",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const memberData = {
+        team_id: selectedTeamId,
+        display_name: teamMemberForm.display_name,
+        role: teamMemberForm.role,
+        email: teamMemberForm.email,
+        work_mode: teamMemberForm.work_mode
+      };
+
+      const response = await fetch(`/api/projects/${projectId}/teams/${selectedTeamId}/members`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(memberData)
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to add team member');
+      }
+
+      toast({
+        title: "Member Added",
+        description: `${teamMemberForm.display_name} has been added to the team successfully.`,
+      });
+
+      setShowTeamMemberDialog(false);
+      resetTeamMemberForm();
+      fetchTeams(); // Refresh teams data
+    } catch (error) {
+      console.error('Error adding team member:', error);
+      toast({
+        title: "Error",
+        description: `Failed to add team member: ${error}`,
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleEditTeamMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!editingTeamMember) return;
+
+    const token = getAuthToken();
+    if (!token) {
+      toast({
+        title: "Authentication Error", 
+        description: "Please log in again to continue",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const memberData = {
+        display_name: teamMemberForm.display_name,
+        role: teamMemberForm.role,
+        email: teamMemberForm.email,
+        work_mode: teamMemberForm.work_mode
+      };
+
+      const response = await fetch(`/api/projects/${projectId}/teams/${selectedTeamId}/members/${editingTeamMember.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(memberData)
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to update team member');
+      }
+
+      toast({
+        title: "Member Updated",
+        description: `${teamMemberForm.display_name} has been updated successfully.`,
+      });
+
+      setShowTeamMemberDialog(false);
+      resetTeamMemberForm();
+      setEditingTeamMember(null);
+      fetchTeams(); // Refresh teams data
+    } catch (error) {
+      console.error('Error updating team member:', error);
+      toast({
+        title: "Error",
+        description: `Failed to update team member: ${error}`,
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleDeleteTeamMember = async (teamId: string, memberId: string, memberName: string) => {
+    const token = getAuthToken();
+    if (!token) {
+      toast({
+        title: "Authentication Error", 
+        description: "Please log in again to continue",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/projects/${projectId}/teams/${teamId}/members/${memberId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to remove team member');
+      }
+
+      toast({
+        title: "Member Removed",
+        description: `${memberName} has been removed from the team.`,
+      });
+
+      fetchTeams(); // Refresh teams data
+    } catch (error) {
+      console.error('Error removing team member:', error);
+      toast({
+        title: "Error",
+        description: `Failed to remove team member: ${error}`,
         variant: "destructive"
       });
     }
@@ -1534,7 +1726,23 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
                     <h3 className="text-lg font-semibold">{team.team_name}</h3>
                     <p className="text-sm text-muted-foreground">{team.description}</p>
                   </div>
-                  <Badge variant="outline">{(team.members || []).length} members</Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline">{(team.members || []).length} members</Badge>
+                    <PermissionWrapper 
+                      projectId={projectId} 
+                      module="team_capacity" 
+                      requiredPermission="write"
+                    >
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => openAddTeamMember(team.id)}
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Member
+                      </Button>
+                    </PermissionWrapper>
+                  </div>
                 </div>
                 
                 {(team.members || []).length > 0 ? (
@@ -1549,16 +1757,73 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
                               <Badge variant="outline">{member.work_mode}</Badge>
                             </div>
                           </div>
-                          <div className="text-right">
-                            <div className="font-medium">{member.default_availability_percent}%</div>
-                            <p className="text-sm text-muted-foreground">default availability</p>
+                          <div className="flex items-center gap-2">
+                            <div className="text-right mr-3">
+                              <div className="font-medium">{member.default_availability_percent}%</div>
+                              <p className="text-sm text-muted-foreground">default availability</p>
+                            </div>
+                            <PermissionWrapper 
+                              projectId={projectId} 
+                              module="team_capacity" 
+                              requiredPermission="write"
+                            >
+                              <div className="flex gap-1">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => openEditTeamMember(team.id, member)}
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </Button>
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <Button variant="outline" size="sm">
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Remove Team Member</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        Are you sure you want to remove {member.member_name} from the team? This action cannot be undone.
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction 
+                                        onClick={() => handleDeleteTeamMember(team.id, member.id, member.member_name)}
+                                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                      >
+                                        Remove Member
+                                      </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+                              </div>
+                            </PermissionWrapper>
                           </div>
                         </div>
                       </Card>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-center text-muted-foreground py-4">No members in this team</p>
+                  <div className="text-center py-6">
+                    <Users className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                    <p className="text-muted-foreground mb-4">No members in this team</p>
+                    <PermissionWrapper 
+                      projectId={projectId} 
+                      module="team_capacity" 
+                      requiredPermission="write"
+                    >
+                      <Button
+                        variant="outline"
+                        onClick={() => openAddTeamMember(team.id)}
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add First Member
+                      </Button>
+                    </PermissionWrapper>
+                  </div>
                 )}
               </Card>
             ))}
@@ -1663,6 +1928,75 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
           )}
         </TabsContent>
       </Tabs>
+
+      {/* Team Member Management Dialog */}
+      <Dialog open={showTeamMemberDialog} onOpenChange={setShowTeamMemberDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {editingTeamMember ? 'Edit Team Member' : 'Add Team Member'}
+            </DialogTitle>
+            <DialogDescription>
+              {editingTeamMember 
+                ? 'Update the team member details below.' 
+                : 'Add a new team member with their details.'
+              }
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={editingTeamMember ? handleEditTeamMember : handleAddTeamMember} className="space-y-4">
+            <div>
+              <Label htmlFor="display_name">Name *</Label>
+              <Input
+                id="display_name"
+                value={teamMemberForm.display_name}
+                onChange={(e) => setTeamMemberForm(prev => ({ ...prev, display_name: e.target.value }))}
+                placeholder="Enter member name"
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="role">Role</Label>
+              <Input
+                id="role"
+                value={teamMemberForm.role}
+                onChange={(e) => setTeamMemberForm(prev => ({ ...prev, role: e.target.value }))}
+                placeholder="e.g., Developer, Designer, Manager"
+              />
+            </div>
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={teamMemberForm.email}
+                onChange={(e) => setTeamMemberForm(prev => ({ ...prev, email: e.target.value }))}
+                placeholder="member@company.com"
+              />
+            </div>
+            <div>
+              <Label htmlFor="work_mode">Work Mode</Label>
+              <Select value={teamMemberForm.work_mode} onValueChange={(value) => setTeamMemberForm(prev => ({ ...prev, work_mode: value }))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select work mode" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="office">Office</SelectItem>
+                  <SelectItem value="wfh">Work from Home</SelectItem>
+                  <SelectItem value="hybrid">Hybrid</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setShowTeamMemberDialog(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">
+                {editingTeamMember ? 'Update Member' : 'Add Member'}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
