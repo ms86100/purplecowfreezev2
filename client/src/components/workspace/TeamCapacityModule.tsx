@@ -3,8 +3,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { Plus, Users, Calendar, Target } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { Plus, Users, Calendar, Target, Edit2, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiClient } from '@/services/api';
 import { TeamCreationDialog } from './capacity/TeamCreationDialog';
@@ -14,6 +18,15 @@ import { AvailabilityView } from './capacity/AvailabilityView';
 import { EnhancedTeamCapacityAnalytics } from './capacity/EnhancedTeamCapacityAnalytics';
 import { TeamCapacityTrackerDialog } from './capacity/TeamCapacityTrackerDialog';
 
+interface TeamMember {
+  id: string;
+  member_name: string;
+  role: string;
+  work_mode: string;
+  default_availability_percent: number;
+  stakeholder_id?: string;
+}
+
 interface Team {
   id: string;
   name: string;
@@ -21,6 +34,7 @@ interface Team {
   project_id: string;
   created_at: string;
   member_count?: number;
+  members?: TeamMember[];
 }
 
 interface Iteration {
@@ -53,6 +67,18 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
   const [teamToDelete, setTeamToDelete] = useState<Team | null>(null);
   const [iterationDeleteConfirmOpen, setIterationDeleteConfirmOpen] = useState(false);
   const [iterationToDelete, setIterationToDelete] = useState<Iteration | null>(null);
+  
+  // Team member management state
+  const [showTeamMemberDialog, setShowTeamMemberDialog] = useState(false);
+  const [editingTeamMember, setEditingTeamMember] = useState<TeamMember | null>(null);
+  const [selectedTeamId, setSelectedTeamId] = useState<string>('');
+  const [teamMemberForm, setTeamMemberForm] = useState({
+    display_name: '',
+    role: '',
+    email: '',
+    work_mode: 'office'
+  });
+  
   const { toast } = useToast();
 
   useEffect(() => {
@@ -186,6 +212,150 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
     }
   };
 
+  // Team member management functions
+  const resetTeamMemberForm = () => {
+    setTeamMemberForm({
+      display_name: '',
+      role: '',
+      email: '',
+      work_mode: 'office'
+    });
+  };
+
+  const openAddTeamMember = (teamId: string) => {
+    setSelectedTeamId(teamId);
+    setEditingTeamMember(null);
+    resetTeamMemberForm();
+    setShowTeamMemberDialog(true);
+  };
+
+  const openEditTeamMember = (teamId: string, member: TeamMember) => {
+    setSelectedTeamId(teamId);
+    setEditingTeamMember(member);
+    setTeamMemberForm({
+      display_name: member.member_name,
+      role: member.role,
+      email: member.stakeholder_id || '',
+      work_mode: member.work_mode
+    });
+    setShowTeamMemberDialog(true);
+  };
+
+  const handleAddTeamMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    try {
+      const memberData = {
+        team_id: selectedTeamId,
+        display_name: teamMemberForm.display_name,
+        role: teamMemberForm.role,
+        email: teamMemberForm.email,
+        work_mode: teamMemberForm.work_mode
+      };
+
+      const response = await fetch(`/api/projects/${projectId}/teams/${selectedTeamId}/members`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(memberData)
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to add team member');
+      }
+
+      toast({
+        title: "Member Added",
+        description: `${teamMemberForm.display_name} has been added to the team successfully.`,
+      });
+
+      setShowTeamMemberDialog(false);
+      resetTeamMemberForm();
+      fetchTeams(); // Refresh teams data
+    } catch (error) {
+      console.error('Error adding team member:', error);
+      toast({
+        title: "Error",
+        description: `Failed to add team member: ${error}`,
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleEditTeamMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!editingTeamMember) return;
+
+    try {
+      const memberData = {
+        display_name: teamMemberForm.display_name,
+        role: teamMemberForm.role,
+        email: teamMemberForm.email,
+        work_mode: teamMemberForm.work_mode
+      };
+
+      const response = await fetch(`/api/projects/${projectId}/teams/${selectedTeamId}/members/${editingTeamMember.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(memberData)
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to update team member');
+      }
+
+      toast({
+        title: "Member Updated",
+        description: `${teamMemberForm.display_name} has been updated successfully.`,
+      });
+
+      setShowTeamMemberDialog(false);
+      resetTeamMemberForm();
+      setEditingTeamMember(null);
+      fetchTeams(); // Refresh teams data
+    } catch (error) {
+      console.error('Error updating team member:', error);
+      toast({
+        title: "Error",
+        description: `Failed to update team member: ${error}`,
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleDeleteTeamMember = async (teamId: string, memberId: string, memberName: string) => {
+    try {
+      const response = await fetch(`/api/projects/${projectId}/teams/${teamId}/members/${memberId}`, {
+        method: 'DELETE'
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to remove team member');
+      }
+
+      toast({
+        title: "Member Removed",
+        description: `${memberName} has been removed from the team.`,
+      });
+
+      fetchTeams(); // Refresh teams data
+    } catch (error) {
+      console.error('Error removing team member:', error);
+      toast({
+        title: "Error",
+        description: `Failed to remove team member: ${error}`,
+        variant: "destructive"
+      });
+    }
+  };
+
   const handleViewAvailability = (iteration: Iteration) => {
     
     // Set to view-only mode with read-only flag
@@ -295,96 +465,197 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
                   </Button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="space-y-4">
                   {teams.map((team) => (
-                    <Card key={team.id} className="hover:bg-muted/50 transition-colors">
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between mb-2">
-                          <h3 className="font-semibold">{team.name}</h3>
-                          <Badge variant="outline">{team.member_count || 0} members</Badge>
+                    <Card key={team.id} className="p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <div>
+                          <h3 className="text-lg font-semibold">{team.name}</h3>
+                          {team.description && (
+                            <p className="text-sm text-muted-foreground">{team.description}</p>
+                          )}
                         </div>
-                        {team.description && (
-                          <p className="text-sm text-muted-foreground mb-3">{team.description}</p>
-                        )}
-                        <div className="flex gap-2">
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline">{team.member_count || 0} members</Badge>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => openAddTeamMember(team.id)}
+                          >
+                            <Plus className="h-4 w-4 mr-2" />
+                            Add Member
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      {/* Team Members List */}
+                      {(team.members || []).length > 0 ? (
+                        <div className="grid gap-3 mb-4">
+                          {(team.members || []).map(member => (
+                            <Card key={member.id} className="p-3">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <h4 className="font-medium">{member.member_name}</h4>
+                                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                    <span>{member.role}</span>
+                                    <Badge variant="outline">{member.work_mode}</Badge>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className="text-right mr-3">
+                                    <div className="font-medium">{member.default_availability_percent}%</div>
+                                    <p className="text-sm text-muted-foreground">availability</p>
+                                  </div>
+                                  <div className="flex gap-1">
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => openEditTeamMember(team.id, member)}
+                                    >
+                                      <Edit2 className="h-4 w-4" />
+                                    </Button>
+                                    <AlertDialog>
+                                      <AlertDialogTrigger asChild>
+                                        <Button variant="outline" size="sm">
+                                          <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                      </AlertDialogTrigger>
+                                      <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                          <AlertDialogTitle>Remove Team Member</AlertDialogTitle>
+                                          <AlertDialogDescription>
+                                            Are you sure you want to remove {member.member_name} from the team? This action cannot be undone.
+                                          </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                          <AlertDialogAction 
+                                            onClick={() => handleDeleteTeamMember(team.id, member.id, member.member_name)}
+                                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                          >
+                                            Remove Member
+                                          </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                      </AlertDialogContent>
+                                    </AlertDialog>
+                                  </div>
+                                </div>
+                              </div>
+                            </Card>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-center py-6 mb-4">
+                          <Users className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                          <p className="text-muted-foreground mb-4">No members in this team</p>
+                          <Button
+                            variant="outline"
+                            onClick={() => openAddTeamMember(team.id)}
+                          >
+                            <Plus className="h-4 w-4 mr-2" />
+                            Add First Member
+                          </Button>
+                        </div>
+                      )}
+
+                      {/* Team Action Buttons */}
+                      <div className="flex gap-2 pt-4 border-t">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => {
+                            const teamIteration = iterations.find(it => it.team_id === team.id);
+                            
+                            // Use actual iteration dates if they exist, otherwise current date range
+                            let startDate, endDate, weeksCount;
+                            if (teamIteration) {
+                              startDate = teamIteration.start_date;
+                              endDate = teamIteration.end_date;
+                              weeksCount = teamIteration.weeks_count;
+                            } else {
+                              startDate = new Date().toISOString().split('T')[0];
+                              endDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // 2 weeks default
+                              weeksCount = 2;
+                            }
+                            
+                            const tempIteration = {
+                              id: `temp-${team.id}`,
+                              name: `${team.name} Availability`,
+                              type: 'capacity_tracker' as const,
+                              project_id: projectId,
+                              team_id: team.id,
+                              team_name: team.name,
+                              start_date: startDate,
+                              end_date: endDate,
+                              weeks_count: weeksCount,
+                              created_at: new Date().toISOString(),
+                              hasRealIteration: !!teamIteration,
+                              realIterationId: teamIteration?.id
+                            };
+                            
+                            setSelectedIteration(tempIteration);
+                          }}
+                        >
+                          <Users className="h-3 w-3 mr-1" />
+                          View Availability
+                        </Button>
+                        {!iterations.find(it => it.team_id === team.id) && (
                           <Button
                             size="sm"
-                            variant="secondary"
+                            variant="default"
                             onClick={() => {
-                              
-                              
-                              // Check if team has existing iteration
-                              const teamIteration = iterations.find(it => it.team_id === team.id);
-                              
-                              // ALWAYS create a temporary iteration for consistent UI behavior
-                              const tempIteration = {
-                                id: `temp-${team.id}`,
-                                name: `${team.name} Availability`,
-                                type: 'capacity_tracker' as const,
-                                project_id: projectId,
-                                team_id: team.id,
-                                team_name: team.name,
-                                start_date: new Date().toISOString().split('T')[0],
-                                end_date: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                weeks_count: Math.ceil((new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).getTime() - new Date().getTime()) / (7 * 24 * 60 * 60 * 1000)),
-                                created_at: new Date().toISOString(),
-                                // Store the real iteration ID for API calls if it exists
-                                hasRealIteration: !!teamIteration,
-                                realIterationId: teamIteration?.id
-                              };
-                              
-                              
-                              setSelectedIteration(tempIteration);
+                              setNewlyCreatedTeamId(team.id);
+                              setIterationDialogOpen(true);
                             }}
                           >
-                            <Users className="h-3 w-3 mr-1" />
-                            View Availability
+                            <Calendar className="h-3 w-3 mr-1" />
+                            Create Iteration
                           </Button>
-                          {!iterations.find(it => it.team_id === team.id) && (
-                            <Button
-                              size="sm"
-                              variant="default"
-                              onClick={() => {
-                                setNewlyCreatedTeamId(team.id);
-                                setIterationDialogOpen(true);
-                              }}
-                            >
-                              <Calendar className="h-3 w-3 mr-1" />
-                              Create Iteration
-                            </Button>
-                          )}
-                          <Button
-                            size="sm"
-                            variant="outline"
-                             onClick={() => {
-                               
-                               const iterationData = {
-                                 id: `team-${team.id}`,
-                                 name: `${team.name} - Availability Matrix`,
-                                 type: 'capacity_tracker' as const,
-                                 project_id: projectId,
-                                 team_id: team.id, // CRITICAL: This is required by AvailabilityMatrix
-                                 team_name: team.name,
-                                 start_date: '2025-09-04',
-                                 end_date: '2025-09-25',
-                                 weeks_count: Math.ceil((new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).getTime() - new Date().getTime()) / (7 * 24 * 60 * 60 * 1000)),
-                                 created_at: new Date().toISOString()
-                               };
-                               
-                               setSelectedIteration(iterationData);
-                             }}
-                          >
-                            Edit
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => handleDeleteTeam(team)}
-                          >
-                            Delete
-                          </Button>
-                        </div>
-                      </CardContent>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            const teamIteration = iterations.find(it => it.team_id === team.id);
+                            
+                            // Use actual iteration dates if they exist
+                            let startDate, endDate, weeksCount;
+                            if (teamIteration) {
+                              startDate = teamIteration.start_date;
+                              endDate = teamIteration.end_date;
+                              weeksCount = teamIteration.weeks_count;
+                            } else {
+                              startDate = new Date().toISOString().split('T')[0];
+                              endDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // 2 weeks default
+                              weeksCount = 2;
+                            }
+                            
+                            const iterationData = {
+                              id: `team-${team.id}`,
+                              name: `${team.name} - Availability Matrix`,
+                              type: 'capacity_tracker' as const,
+                              project_id: projectId,
+                              team_id: team.id,
+                              team_name: team.name,
+                              start_date: startDate,
+                              end_date: endDate,
+                              weeks_count: weeksCount,
+                              created_at: new Date().toISOString()
+                            };
+                            
+                            setSelectedIteration(iterationData);
+                          }}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteTeam(team)}
+                        >
+                          Delete
+                        </Button>
+                      </div>
                     </Card>
                   ))}
                 </div>
@@ -577,6 +848,75 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Team Member Management Dialog */}
+      <Dialog open={showTeamMemberDialog} onOpenChange={setShowTeamMemberDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {editingTeamMember ? 'Edit Team Member' : 'Add Team Member'}
+            </DialogTitle>
+            <DialogDescription>
+              {editingTeamMember 
+                ? 'Update the team member details below.' 
+                : 'Add a new team member with their details.'
+              }
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={editingTeamMember ? handleEditTeamMember : handleAddTeamMember} className="space-y-4">
+            <div>
+              <Label htmlFor="display_name">Name *</Label>
+              <Input
+                id="display_name"
+                value={teamMemberForm.display_name}
+                onChange={(e) => setTeamMemberForm(prev => ({ ...prev, display_name: e.target.value }))}
+                placeholder="Enter member name"
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="role">Role</Label>
+              <Input
+                id="role"
+                value={teamMemberForm.role}
+                onChange={(e) => setTeamMemberForm(prev => ({ ...prev, role: e.target.value }))}
+                placeholder="e.g., Developer, Designer, Manager"
+              />
+            </div>
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={teamMemberForm.email}
+                onChange={(e) => setTeamMemberForm(prev => ({ ...prev, email: e.target.value }))}
+                placeholder="member@company.com"
+              />
+            </div>
+            <div>
+              <Label htmlFor="work_mode">Work Mode</Label>
+              <Select value={teamMemberForm.work_mode} onValueChange={(value) => setTeamMemberForm(prev => ({ ...prev, work_mode: value }))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select work mode" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="office">Office</SelectItem>
+                  <SelectItem value="wfh">Work from Home</SelectItem>
+                  <SelectItem value="hybrid">Hybrid</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setShowTeamMemberDialog(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">
+                {editingTeamMember ? 'Update Member' : 'Add Member'}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
