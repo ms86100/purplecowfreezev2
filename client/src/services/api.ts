@@ -871,9 +871,12 @@ class ApiClient {
               
               // Create overdue tasks list
               const today = new Date();
+              today.setHours(23, 59, 59, 999); // Set to end of today for accurate comparison
               const overdueTasks = tasks.filter((task: any) => {
                 if (!task.due_date || task.status === 'completed') return false;
-                return new Date(task.due_date) < today;
+                const dueDate = new Date(task.due_date);
+                dueDate.setHours(23, 59, 59, 999); // Set to end of due date
+                return dueDate < today;
               }).map((task: any) => {
                 const dueDate = new Date(task.due_date);
                 const diffTime = today.getTime() - dueDate.getTime();
