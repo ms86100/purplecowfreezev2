@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -398,12 +399,18 @@ export function RiskRegisterView({ projectId }: RiskRegisterViewProps) {
         </div>
         
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Risk
-            </Button>
-          </DialogTrigger>
+          <PermissionWrapper 
+            projectId={projectId} 
+            module="risk_register" 
+            requiredPermission="write"
+          >
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Risk
+              </Button>
+            </DialogTrigger>
+          </PermissionWrapper>
           <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto z-[9998]">
             <DialogHeader>
               <DialogTitle>Add New Risk</DialogTitle>
@@ -801,10 +808,16 @@ export function RiskRegisterView({ projectId }: RiskRegisterViewProps) {
               }
             </p>
             {!searchTerm && (
-              <Button onClick={() => setIsAddDialogOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add First Risk
-              </Button>
+              <PermissionWrapper 
+                projectId={projectId} 
+                module="risk_register" 
+                requiredPermission="write"
+              >
+                <Button onClick={() => setIsAddDialogOpen(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add First Risk
+                </Button>
+              </PermissionWrapper>
             )}
           </CardContent>
         </Card>
@@ -836,24 +849,35 @@ export function RiskRegisterView({ projectId }: RiskRegisterViewProps) {
                     )}
                   </div>
                   <div className="flex gap-2">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => handleEditRisk(risk)}
-                      className="text-blue-500 hover:text-blue-700"
+                    <PermissionWrapper 
+                      projectId={projectId} 
+                      module="risk_register" 
+                      requiredPermission="write"
                     >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button 
-                          variant="ghost" 
-                          size="sm"
-                          className="text-red-500 hover:text-red-700"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </AlertDialogTrigger>
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => handleEditRisk(risk)}
+                        className="text-blue-500 hover:text-blue-700"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    </PermissionWrapper>
+                    <PermissionWrapper 
+                      projectId={projectId} 
+                      module="risk_register" 
+                      requiredPermission="write"
+                    >
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            className="text-red-500 hover:text-red-700"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
                           <AlertDialogTitle>Delete Risk</AlertDialogTitle>
@@ -871,7 +895,8 @@ export function RiskRegisterView({ projectId }: RiskRegisterViewProps) {
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
-                    </AlertDialog>
+                      </AlertDialog>
+                    </PermissionWrapper>
                   </div>
                 </div>
               </CardHeader>
