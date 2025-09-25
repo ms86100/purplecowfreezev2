@@ -1025,6 +1025,83 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         </DialogContent>
       </Dialog>
 
+      {/* Export to Jira Dialog */}
+      <Dialog open={showExportDialog} onOpenChange={setShowExportDialog}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Export to Jira</DialogTitle>
+            <DialogDescription>
+              Export {selectedItems.size} selected items to Jira
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {!isExporting && exportProgress.length === 0 && (
+              <div>
+                <h4 className="font-medium mb-2">Selected Items:</h4>
+                <div className="max-h-32 overflow-y-auto space-y-1">
+                  {getSelectedItemsForExport().map(item => (
+                    <div key={item.id} className="text-sm p-2 bg-muted rounded">
+                      {item.title}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            {isExporting && (
+              <div className="text-center">
+                <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-2" />
+                <p>Exporting items to Jira...</p>
+              </div>
+            )}
+            
+            {exportProgress.length > 0 && (
+              <div>
+                <h4 className="font-medium mb-2">Export Results:</h4>
+                <div className="max-h-40 overflow-y-auto space-y-2">
+                  {exportProgress.map((result, index) => (
+                    <div key={index} className="flex items-center gap-2 text-sm p-2 bg-muted rounded">
+                      {result.status === 'success' ? (
+                        <CheckCircle className="h-4 w-4 text-green-500" />
+                      ) : (
+                        <XCircle className="h-4 w-4 text-red-500" />
+                      )}
+                      <span>{result.title}</span>
+                      {result.status === 'success' && result.jira_issue_key && (
+                        <Badge variant="outline">{result.jira_issue_key}</Badge>
+                      )}
+                      {result.status === 'failed' && result.error && (
+                        <span className="text-red-500 text-xs">({result.error})</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          
+          <div className="flex justify-end gap-2">
+            <Button 
+              variant="outline" 
+              onClick={() => setShowExportDialog(false)}
+              disabled={isExporting}
+            >
+              {exportProgress.length > 0 ? 'Close' : 'Cancel'}
+            </Button>
+            {!isExporting && exportProgress.length === 0 && (
+              <Button 
+                onClick={handleExportToJira}
+                data-testid="button-confirm-export"
+              >
+                <Upload className="h-4 w-4 mr-2" />
+                Export to Jira
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Jira Configuration Dialog */}
       <Dialog open={isConfigOpen} onOpenChange={setIsConfigOpen}>
         <DialogContent className="max-w-2xl">
