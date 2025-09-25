@@ -10,7 +10,6 @@ import { Separator } from '@/components/ui/separator';
 import { UserPlus, Trash2, Shield, Eye, Check, X, Info, Users, Lock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiClient } from '@/services/api';
-import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 interface ModulePermission {

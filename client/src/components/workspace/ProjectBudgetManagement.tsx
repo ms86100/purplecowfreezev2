@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { budgetApi } from '@/services/budgetApi';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -604,13 +605,18 @@ export function ProjectBudgetManagement({ projectId }: ProjectBudgetManagementPr
         <TabsContent value="categories" className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">Budget Items</h3>
-            <Dialog open={isCreateCategoryOpen} onOpenChange={setIsCreateCategoryOpen}>
-              <DialogTrigger asChild>
-                  <Button>
-                    <PlusCircle className="h-4 w-4 mr-2" />
-                    Add Budget Item
-                  </Button>
-              </DialogTrigger>
+            <PermissionWrapper 
+              projectId={projectId} 
+              module="budget" 
+              requiredPermission="write"
+            >
+              <Dialog open={isCreateCategoryOpen} onOpenChange={setIsCreateCategoryOpen}>
+                <DialogTrigger asChild>
+                    <Button>
+                      <PlusCircle className="h-4 w-4 mr-2" />
+                      Add Budget Item
+                    </Button>
+                </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Create Budget Item</DialogTitle>
@@ -684,6 +690,7 @@ export function ProjectBudgetManagement({ projectId }: ProjectBudgetManagementPr
                 </div>
               </DialogContent>
             </Dialog>
+            </PermissionWrapper>
           </div>
 
           <div className="space-y-4">
@@ -714,20 +721,32 @@ export function ProjectBudgetManagement({ projectId }: ProjectBudgetManagementPr
                         )}
                       </div>
                       <div className="flex gap-2 ml-4">
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          onClick={() => handleEditCategory(category)}
+                        <PermissionWrapper 
+                          projectId={projectId} 
+                          module="budget" 
+                          requiredPermission="write"
                         >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          onClick={() => handleDeleteCategory(category)}
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => handleEditCategory(category)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </PermissionWrapper>
+                        <PermissionWrapper 
+                          projectId={projectId} 
+                          module="budget" 
+                          requiredPermission="write"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => handleDeleteCategory(category)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </PermissionWrapper>
                       </div>
                     </div>
                   </CardContent>
@@ -745,13 +764,18 @@ export function ProjectBudgetManagement({ projectId }: ProjectBudgetManagementPr
         <TabsContent value="spending" className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">Spending Entries</h3>
-            <Dialog open={isCreateSpendingOpen} onOpenChange={setIsCreateSpendingOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <PlusCircle className="h-4 w-4 mr-2" />
-                  Add Spending
-                </Button>
-              </DialogTrigger>
+            <PermissionWrapper 
+              projectId={projectId} 
+              module="budget" 
+              requiredPermission="write"
+            >
+              <Dialog open={isCreateSpendingOpen} onOpenChange={setIsCreateSpendingOpen}>
+                <DialogTrigger asChild>
+                  <Button>
+                    <PlusCircle className="h-4 w-4 mr-2" />
+                    Add Spending
+                  </Button>
+                </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Create Spending Entry</DialogTitle>
@@ -868,6 +892,7 @@ export function ProjectBudgetManagement({ projectId }: ProjectBudgetManagementPr
                 </div>
               </DialogContent>
             </Dialog>
+            </PermissionWrapper>
           </div>
 
           <div className="space-y-4">
@@ -895,20 +920,32 @@ export function ProjectBudgetManagement({ projectId }: ProjectBudgetManagementPr
                           </div>
                         </div>
                         <div className="flex gap-2 ml-4">
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => handleEditSpending(spending)}
+                          <PermissionWrapper 
+                            projectId={projectId} 
+                            module="budget" 
+                            requiredPermission="write"
                           >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => handleDeleteSpending(spending)}
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => handleEditSpending(spending)}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                          </PermissionWrapper>
+                          <PermissionWrapper 
+                            projectId={projectId} 
+                            module="budget" 
+                            requiredPermission="write"
                           >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => handleDeleteSpending(spending)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </PermissionWrapper>
                         </div>
                       </div>
                     </CardContent>
