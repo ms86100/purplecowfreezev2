@@ -815,6 +815,7 @@ export function StatusManagementView({ projectId }: StatusManagementViewProps) {
           <div style={{ display: 'none' }} />
         }
         directCreate={false}
+        directEdit={true}
         initialEditMilestone={editingMilestone}
       />
 
