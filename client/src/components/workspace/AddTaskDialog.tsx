@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -131,13 +132,18 @@ export function AddTaskDialog({ milestoneId, projectId, onTaskAdded }: AddTaskDi
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Plus className="h-4 w-4 mr-2" />
-          Add Task
-        </Button>
-      </DialogTrigger>
+    <PermissionWrapper 
+      projectId={projectId} 
+      module="tasks_milestones" 
+      requiredPermission="write"
+    >
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline" size="sm">
+            <Plus className="h-4 w-4 mr-2" />
+            Add Task
+          </Button>
+        </DialogTrigger>
       <DialogContent className="sm:max-w-[650px]">
         <DialogHeader>
           <DialogTitle>Add New Task</DialogTitle>
@@ -234,5 +240,6 @@ export function AddTaskDialog({ milestoneId, projectId, onTaskAdded }: AddTaskDi
         </form>
       </DialogContent>
     </Dialog>
+    </PermissionWrapper>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Edit, Trash2, User, Calendar, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -220,12 +221,17 @@ export function TaskCard({ task, projectId, onTaskUpdate }: TaskCardProps) {
               )}
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              <Dialog open={isEditing} onOpenChange={setIsEditing}>
-                <DialogTrigger asChild>
-                  <Button variant="ghost" size="sm" onClick={() => setIsEditing(true)}>
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                </DialogTrigger>
+              <PermissionWrapper 
+                projectId={projectId} 
+                module="tasks_milestones" 
+                requiredPermission="write"
+              >
+                <Dialog open={isEditing} onOpenChange={setIsEditing}>
+                  <DialogTrigger asChild>
+                    <Button variant="ghost" size="sm" onClick={() => setIsEditing(true)}>
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                  </DialogTrigger>
                 <DialogContent className="sm:max-w-[650px]">
                   <DialogHeader>
                     <DialogTitle>Edit Task</DialogTitle>
@@ -322,13 +328,19 @@ export function TaskCard({ task, projectId, onTaskUpdate }: TaskCardProps) {
                   </form>
                 </DialogContent>
               </Dialog>
+              </PermissionWrapper>
               
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="ghost" size="sm">
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
-                </AlertDialogTrigger>
+              <PermissionWrapper 
+                projectId={projectId} 
+                module="tasks_milestones" 
+                requiredPermission="write"
+              >
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="sm">
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>Delete Task</AlertDialogTitle>
@@ -347,6 +359,7 @@ export function TaskCard({ task, projectId, onTaskUpdate }: TaskCardProps) {
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
+              </PermissionWrapper>
             </div>
           </div>
           

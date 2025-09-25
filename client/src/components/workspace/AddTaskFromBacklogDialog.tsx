@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -100,13 +101,18 @@ export function AddTaskFromBacklogDialog({ milestoneId, projectId, onTaskAdded }
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Plus className="h-4 w-4 mr-2" />
-          Add Task from Backlog
-        </Button>
-      </DialogTrigger>
+    <PermissionWrapper 
+      projectId={projectId} 
+      module="tasks_milestones" 
+      requiredPermission="write"
+    >
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline" size="sm">
+            <Plus className="h-4 w-4 mr-2" />
+            Add Task from Backlog
+          </Button>
+        </DialogTrigger>
       <DialogContent className="sm:max-w-[700px] max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add Tasks from Backlog</DialogTitle>
@@ -179,5 +185,6 @@ export function AddTaskFromBacklogDialog({ milestoneId, projectId, onTaskAdded }
         </div>
       </DialogContent>
     </Dialog>
+    </PermissionWrapper>
   );
 }
