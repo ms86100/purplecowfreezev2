@@ -2021,6 +2021,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const milestoneId = req.params.milestoneId;
       
+      // First delete all tasks that belong to this milestone
+      await db.delete(tasks)
+        .where(eq(tasks.milestone_id, milestoneId));
+      
+      // Then delete the milestone itself
       const deletedMilestone = await db.delete(milestones)
         .where(eq(milestones.id, milestoneId))
         .returning();
@@ -2034,7 +2039,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({
         success: true,
-        data: { message: "Milestone deleted successfully" }
+        data: { message: "Milestone and associated tasks deleted successfully" }
       });
     } catch (error) {
       res.status(500).json({ 
