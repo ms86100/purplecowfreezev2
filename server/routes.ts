@@ -3483,6 +3483,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Budget service - Update spending entry
+  app.put("/api/budget-service/projects/:projectId/spending/:spendingId", async (req, res) => {
+    try {
+      const spendingId = req.params.spendingId;
+      const updateData = req.body;
+      
+      // Remove fields that shouldn't be updated
+      const { id, created_at, ...spendingUpdateData } = updateData;
+      
+      const updatedSpending = await db
+        .update(budgetSpending)
+        .set({
+          ...spendingUpdateData,
+          updated_at: new Date()
+        })
+        .where(eq(budgetSpending.id, spendingId))
+        .returning();
+      
+      if (updatedSpending.length === 0) {
+        return res.status(404).json({
+          success: false,
+          error: "Spending entry not found"
+        });
+      }
+      
+      res.json({
+        success: true,
+        data: updatedSpending[0]
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to update spending entry" 
+      });
+    }
+  });
+
   // Grant module permissions (frontend expected endpoint)
   app.post("/api/access-service/permissions/grant", async (req, res) => {
     try {

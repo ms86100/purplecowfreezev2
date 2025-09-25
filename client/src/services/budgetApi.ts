@@ -3,24 +3,24 @@ import { apiRequest } from '@/lib/queryClient';
 // Environment-aware API service for budget management
 class BudgetApiService {
 
-  private async makeRequest(endpoint: string, options: RequestInit = {}): Promise<any> {
+  private async makeRequest(endpoint: string, options: RequestInit & { data?: any } = {}): Promise<any> {
     try {
       const method = options.method || 'GET';
-      const body = options.body;
+      const requestData = options.data;
       
-      const response = await apiRequest(method as 'GET' | 'POST' | 'PUT' | 'DELETE', endpoint, body ? JSON.parse(body as string) : undefined);
+      const response = await apiRequest(method as 'GET' | 'POST' | 'PUT' | 'DELETE', endpoint, requestData);
       
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
       
-      const data = await response.json();
+      const responseData = await response.json();
       
-      if (data && !data.success) {
-        throw new Error(data.error || 'API request failed');
+      if (responseData && !responseData.success) {
+        throw new Error(responseData.error || 'API request failed');
       }
       
-      return data;
+      return responseData;
     } catch (error) {
       console.error('❌ Budget API Error:', {
         error: (error as Error).message || error,
@@ -38,7 +38,7 @@ class BudgetApiService {
   async createOrUpdateBudget(projectId: string, budgetData: any) {
     return this.makeRequest(`/api/budget-service/projects/${projectId}/budget`, {
       method: 'POST',
-      body: JSON.stringify(budgetData),
+      data: budgetData,
     });
   }
 
@@ -46,7 +46,7 @@ class BudgetApiService {
   async createBudgetCategory(projectId: string, categoryData: any) {
     return this.makeRequest(`/api/budget-service/projects/${projectId}/categories`, {
       method: 'POST',
-      body: JSON.stringify(categoryData),
+      data: categoryData,
     });
   }
 
@@ -54,7 +54,7 @@ class BudgetApiService {
   async updateBudgetCategory(projectId: string, categoryId: string, categoryData: any) {
     return this.makeRequest(`/api/budget-service/projects/${projectId}/categories/${categoryId}`, {
       method: 'PUT',
-      body: JSON.stringify(categoryData),
+      data: categoryData,
     });
   }
 
@@ -69,7 +69,7 @@ class BudgetApiService {
   async createSpendingEntry(projectId: string, spendingData: any) {
     return this.makeRequest(`/api/budget-service/projects/${projectId}/spending`, {
       method: 'POST',
-      body: JSON.stringify(spendingData),
+      data: spendingData,
     });
   }
 
@@ -77,7 +77,7 @@ class BudgetApiService {
   async updateSpendingEntry(projectId: string, spendingId: string, spendingData: any) {
     return this.makeRequest(`/api/budget-service/projects/${projectId}/spending/${spendingId}`, {
       method: 'PUT',
-      body: JSON.stringify(spendingData),
+      data: spendingData,
     });
   }
 
