@@ -3155,6 +3155,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Budget service - Get project budget
   app.get("/api/budget-service/projects/:projectId/budget", async (req, res) => {
+    // Disable caching to ensure fresh data
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
     try {
       const projectId = req.params.projectId;
       
@@ -3177,8 +3181,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
               return total + parseFloat(String(spending.amount || 0));
             }, 0);
             
-            // Update the category's amount_spent field in the database with actual calculated value
-            if (actualAmountSpent !== parseFloat(String(category.amount_spent || 0))) {
+            console.log(`💰 Budget calculation for category ${category.name}:`, {
+              categoryId: category.id,
+              currentAmountSpent: category.amount_spent,
+              calculatedAmountSpent: actualAmountSpent,
+              spendingEntriesCount: spendingEntries.length
+            });
+            
+            // Always update the category's amount_spent field with calculated value
+            if (actualAmountSpent > 0 || parseFloat(String(category.amount_spent || 0)) !== 0) {
+              console.log(`🔄 Updating amount_spent for category ${category.name} to ${actualAmountSpent}`);
               await db.update(budgetCategories)
                 .set({ 
                   amount_spent: String(actualAmountSpent),
