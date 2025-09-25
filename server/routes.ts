@@ -4322,10 +4322,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             })
             .where(eq(taskBacklog.id, task.id));
 
-          // Log sync history
+          // Log sync history using backlog_item_id (not task_id since this is a backlog export)
           const syncHistoryData = insertJiraSyncHistorySchema.parse({
             project_id: projectId,
-            task_id: task.id,
+            backlog_item_id: task.id,
             jira_issue_key: jiraIssue.key,
             sync_direction: 'to_jira',
             operation: operation,
@@ -4361,11 +4361,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             error: error instanceof Error ? error.message : 'Unknown error'
           });
 
-          // Log failed sync
+          // Log failed sync using backlog_item_id
           try {
             const syncHistoryData = insertJiraSyncHistorySchema.parse({
               project_id: projectId,
-              task_id: task.id,
+              backlog_item_id: task.id,
               jira_issue_key: '',
               sync_direction: 'to_jira',
               operation: 'export',
