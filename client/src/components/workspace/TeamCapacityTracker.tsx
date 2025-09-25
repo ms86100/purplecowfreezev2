@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { useApiAuth } from '@/hooks/useApiAuth';
 import { useToast } from '@/hooks/use-toast';
 import { apiClient } from '@/services/api';
@@ -727,25 +728,43 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={generateAnalytics}>
-            <BarChart3 className="h-4 w-4 mr-2" />
-            Refresh Analytics
-          </Button>
-          <Button variant="outline" onClick={() => {
-            resetTeamForm();
-            setShowTeamDialog(true);
-          }}>
-            <Users className="h-4 w-4 mr-2" />
-            Create Team
-          </Button>
-          <Button onClick={() => {
-            resetIterationForm();
-            setEditingIteration(null);
-            setShowIterationDialog(true);
-          }}>
-            <Plus className="h-4 w-4 mr-2" />
-            New Iteration
-          </Button>
+          <PermissionWrapper 
+            projectId={projectId} 
+            module="team_capacity" 
+            requiredPermission="write"
+          >
+            <Button variant="outline" onClick={generateAnalytics}>
+              <BarChart3 className="h-4 w-4 mr-2" />
+              Refresh Analytics
+            </Button>
+          </PermissionWrapper>
+          <PermissionWrapper 
+            projectId={projectId} 
+            module="team_capacity" 
+            requiredPermission="write"
+          >
+            <Button variant="outline" onClick={() => {
+              resetTeamForm();
+              setShowTeamDialog(true);
+            }}>
+              <Users className="h-4 w-4 mr-2" />
+              Create Team
+            </Button>
+          </PermissionWrapper>
+          <PermissionWrapper 
+            projectId={projectId} 
+            module="team_capacity" 
+            requiredPermission="write"
+          >
+            <Button onClick={() => {
+              resetIterationForm();
+              setEditingIteration(null);
+              setShowIterationDialog(true);
+            }}>
+              <Plus className="h-4 w-4 mr-2" />
+              New Iteration
+            </Button>
+          </PermissionWrapper>
 
           {/* Iteration Dialog */}
           <Dialog open={showIterationDialog} onOpenChange={setShowIterationDialog}>
@@ -1283,13 +1302,19 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
                 <p className="text-muted-foreground text-center mb-4">
                   Create your first iteration to start tracking team capacity.
                 </p>
-                <Button onClick={() => {
-                  resetIterationForm();
-                  setShowIterationDialog(true);
-                }}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create First Iteration
-                </Button>
+                <PermissionWrapper 
+                  projectId={projectId} 
+                  module="team_capacity" 
+                  requiredPermission="write"
+                >
+                  <Button onClick={() => {
+                    resetIterationForm();
+                    setShowIterationDialog(true);
+                  }}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create First Iteration
+                  </Button>
+                </PermissionWrapper>
               </CardContent>
             </Card>
           )}
@@ -1318,45 +1343,57 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
                       >
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openEditIteration(iteration);
-                        }}
+                      <PermissionWrapper 
+                        projectId={projectId} 
+                        module="team_capacity" 
+                        requiredPermission="write"
                       >
-                        <Edit2 className="h-4 w-4" />
-                      </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="text-destructive hover:bg-destructive hover:text-destructive-foreground"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Iteration</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Are you sure you want to delete "{iteration.iteration_name}"? This action cannot be undone and will remove all associated team capacity data.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction 
-                              onClick={() => handleDeleteIteration(iteration.id)}
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEditIteration(iteration);
+                          }}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </Button>
+                      </PermissionWrapper>
+                      <PermissionWrapper 
+                        projectId={projectId} 
+                        module="team_capacity" 
+                        requiredPermission="write"
+                      >
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                              onClick={(e) => e.stopPropagation()}
                             >
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Delete Iteration</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Are you sure you want to delete "{iteration.iteration_name}"? This action cannot be undone and will remove all associated team capacity data.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction 
+                                onClick={() => handleDeleteIteration(iteration.id)}
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </PermissionWrapper>
                     </div>
                   </div>
                 </CardHeader>
@@ -1402,10 +1439,16 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
                           </SelectContent>
                         </Select>
                       )}
-                      <Button onClick={() => openAddMember(iteration.id)}>
-                        <Plus className="h-4 w-4 mr-2" />
-                        Add Member
-                      </Button>
+                      <PermissionWrapper 
+                        projectId={projectId} 
+                        module="team_capacity" 
+                        requiredPermission="write"
+                      >
+                        <Button onClick={() => openAddMember(iteration.id)}>
+                          <Plus className="h-4 w-4 mr-2" />
+                          Add Member
+                        </Button>
+                      </PermissionWrapper>
                     </div>
                   </div>
                   
@@ -1441,10 +1484,16 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
                       <p className="text-muted-foreground mb-4">
                         Add team members to start capacity planning for this iteration.
                       </p>
-                      <Button onClick={() => openAddMember(iteration.id)}>
-                        <Plus className="h-4 w-4 mr-2" />
-                        Add First Member
-                      </Button>
+                      <PermissionWrapper 
+                        projectId={projectId} 
+                        module="team_capacity" 
+                        requiredPermission="write"
+                      >
+                        <Button onClick={() => openAddMember(iteration.id)}>
+                          <Plus className="h-4 w-4 mr-2" />
+                          Add First Member
+                        </Button>
+                      </PermissionWrapper>
                     </div>
                   )}
                 </Card>
@@ -1458,13 +1507,19 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
                 <p className="text-muted-foreground text-center mb-4">
                   Create your first iteration to start capacity planning.
                 </p>
-                <Button onClick={() => {
-                  resetIterationForm();
-                  setShowIterationDialog(true);
-                }}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create First Iteration
-                </Button>
+                <PermissionWrapper 
+                  projectId={projectId} 
+                  module="team_capacity" 
+                  requiredPermission="write"
+                >
+                  <Button onClick={() => {
+                    resetIterationForm();
+                    setShowIterationDialog(true);
+                  }}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create First Iteration
+                  </Button>
+                </PermissionWrapper>
               </CardContent>
             </Card>
           )}
@@ -1516,13 +1571,19 @@ export function TeamCapacityTracker({ projectId }: TeamCapacityTrackerProps) {
                   <p className="text-muted-foreground text-center mb-4">
                     Create reusable teams to streamline capacity planning across iterations.
                   </p>
-                  <Button onClick={() => {
-                    resetTeamForm();
-                    setShowTeamDialog(true);
-                  }}>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Create First Team
-                  </Button>
+                  <PermissionWrapper 
+                    projectId={projectId} 
+                    module="team_capacity" 
+                    requiredPermission="write"
+                  >
+                    <Button onClick={() => {
+                      resetTeamForm();
+                      setShowTeamDialog(true);
+                    }}>
+                      <Plus className="h-4 w-4 mr-2" />
+                        Create First Team
+                    </Button>
+                  </PermissionWrapper>
                 </CardContent>
               </Card>
             )}
