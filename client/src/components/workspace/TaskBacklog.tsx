@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
+import { Checkbox } from '@/components/ui/checkbox';
 import { apiClient } from '@/services/api';
 import { useApiAuth } from '@/hooks/useApiAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -788,14 +789,24 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         </div>
       </div>
 
-      {/* Search */}
-      <div className="flex items-center gap-4">
+      {/* Search and Select All */}
+      <div className="flex items-center justify-between gap-4">
         <Input
           placeholder="Search backlog items..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-sm"
         />
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="select-all"
+            checked={filteredBacklogItems.length > 0 && selectedItems.size === filteredBacklogItems.length}
+            onCheckedChange={selectAllItems}
+          />
+          <Label htmlFor="select-all" className="text-sm font-medium">
+            Select All ({selectedItems.size} of {filteredBacklogItems.length})
+          </Label>
+        </div>
       </div>
 
       <div className="grid gap-4">
@@ -803,33 +814,40 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
           <Card key={item.id}>
             <CardHeader>
               <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <CardTitle className="text-lg">{item.title}</CardTitle>
-                  {item.description && (
-                    <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
-                  )}
-                  <div className="flex flex-wrap items-center gap-2 mt-3">
-                    <Badge variant={getPriorityBadgeVariant(item.priority)}>
-                      {item.priority}
-                    </Badge>
-                    {item.source_type === 'action_item' && (
-                      <Badge variant="outline">From Discussion</Badge>
+                <div className="flex items-start gap-3 flex-1">
+                  <Checkbox
+                    checked={selectedItems.has(item.id)}
+                    onCheckedChange={() => toggleSelectItem(item.id)}
+                    className="mt-1"
+                  />
+                  <div className="flex-1">
+                    <CardTitle className="text-lg">{item.title}</CardTitle>
+                    {item.description && (
+                      <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
                     )}
-                    {item.source_type === 'retrospective' && (
-                      <Badge variant="outline">Converted from Retrospective</Badge>
-                    )}
-                    {item.target_date && (
-                      <div className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        {new Date(item.target_date).toLocaleDateString()}
-                      </div>
-                    )}
-                    {item.owner_id && (
-                      <div className="text-xs text-muted-foreground flex items-center gap-1">
-                        <User className="h-3 w-3" />
-                        {getStakeholderName(item.owner_id)}
-                      </div>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2 mt-3">
+                      <Badge variant={getPriorityBadgeVariant(item.priority)}>
+                        {item.priority}
+                      </Badge>
+                      {item.source_type === 'action_item' && (
+                        <Badge variant="outline">From Discussion</Badge>
+                      )}
+                      {item.source_type === 'retrospective' && (
+                        <Badge variant="outline">Converted from Retrospective</Badge>
+                      )}
+                      {item.target_date && (
+                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {new Date(item.target_date).toLocaleDateString()}
+                        </div>
+                      )}
+                      {item.owner_id && (
+                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                          <User className="h-3 w-3" />
+                          {getStakeholderName(item.owner_id)}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
