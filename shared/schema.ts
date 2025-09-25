@@ -213,6 +213,7 @@ export const tasks = pgTable("tasks", {
   created_by: uuid("created_by").notNull(),
   due_date: date("due_date"),
   department_id: uuid("department_id"),
+  position: integer("position").notNull().default(0),
   // Jira sync fields
   jira_synced: boolean("jira_synced").default(false),
   jira_issue_key: text("jira_issue_key"),

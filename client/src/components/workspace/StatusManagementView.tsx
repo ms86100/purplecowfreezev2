@@ -396,23 +396,52 @@ export function StatusManagementView({ projectId }: StatusManagementViewProps) {
     const taskId = active.id as string;
     const overId = over.id as string;
     
-    // Find the target milestone ID
-    let newMilestoneId: string;
+    const draggedTask = tasks.find(task => task.id === taskId);
+    if (!draggedTask) return;
     
-    // Check if the drop target is a task (in which case we need to get its milestone)
+    // Find the target milestone ID and position
+    let newMilestoneId: string;
+    let newPosition: number | undefined;
+    
+    // Check if the drop target is a task (reordering within milestone)
     const targetTask = tasks.find(task => task.id === overId);
     if (targetTask) {
-      // Dropped on another task - use that task's milestone
+      // Dropped on another task - use that task's milestone and position
       newMilestoneId = targetTask.milestone_id || '';
+      
+      // Calculate new position for reordering
+      const tasksInMilestone = tasks
+        .filter(task => (task.milestone_id || '') === newMilestoneId)
+        .sort((a, b) => ((a as any).position || 0) - ((b as any).position || 0));
+      
+      const targetIndex = tasksInMilestone.findIndex(task => task.id === targetTask.id);
+      
+      // Insert before the target task
+      if (targetIndex === 0) {
+        newPosition = Math.max(0, ((targetTask as any).position || 0) - 1);
+      } else {
+        const prevTask = tasksInMilestone[targetIndex - 1];
+        newPosition = Math.floor((((prevTask as any).position || 0) + ((targetTask as any).position || 0)) / 2);
+      }
     } else {
-      // Check if the drop target is a milestone
+      // Check if the drop target is a milestone container
       const targetMilestone = milestones.find(milestone => milestone.id === overId);
       if (targetMilestone) {
         newMilestoneId = targetMilestone.id;
+        
+        // Get the highest position in the target milestone and add 1
+        const tasksInMilestone = tasks.filter(task => task.milestone_id === newMilestoneId);
+        newPosition = tasksInMilestone.length > 0 
+          ? Math.max(...tasksInMilestone.map(task => (task as any).position || 0)) + 1
+          : 0;
       } else {
         // If overId is 'unassigned', handle it
         if (overId === 'unassigned') {
           newMilestoneId = '';
+          const unassignedTasks = tasks.filter(task => !task.milestone_id);
+          newPosition = unassignedTasks.length > 0 
+            ? Math.max(...unassignedTasks.map(task => (task as any).position || 0)) + 1
+            : 0;
         } else {
           console.error('Invalid drop target:', overId);
           return;
@@ -421,7 +450,12 @@ export function StatusManagementView({ projectId }: StatusManagementViewProps) {
     }
     
     try {
-      const response = await apiClient.updateTask(taskId, { milestoneId: newMilestoneId });
+      const updateData: any = { milestoneId: newMilestoneId };
+      if (newPosition !== undefined) {
+        updateData.position = newPosition;
+      }
+      
+      const response = await apiClient.updateTask(taskId, updateData);
       
       if (!response.success) {
         throw new Error(response.error || 'Failed to move task');
@@ -577,14 +611,18 @@ export function StatusManagementView({ projectId }: StatusManagementViewProps) {
     }
   };
 
-  // Group tasks by milestone
+  // Group tasks by milestone and sort by position
   const groupedTasks = milestones.map(milestone => ({
     milestone,
-    tasks: tasks.filter(task => task.milestone_id === milestone.id)
+    tasks: tasks
+      .filter(task => task.milestone_id === milestone.id)
+      .sort((a, b) => ((a as any).position || 0) - ((b as any).position || 0))
   }));
 
-  // Add unassigned tasks
-  const unassignedTasks = tasks.filter(task => !task.milestone_id);
+  // Add unassigned tasks sorted by position
+  const unassignedTasks = tasks
+    .filter(task => !task.milestone_id)
+    .sort((a, b) => ((a as any).position || 0) - ((b as any).position || 0));
   if (unassignedTasks.length > 0) {
     groupedTasks.push({
       milestone: {

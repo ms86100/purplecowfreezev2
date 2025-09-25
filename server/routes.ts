@@ -1054,6 +1054,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.body.due_date !== undefined) updateData.due_date = req.body.due_date;
       if (req.body.owner_id !== undefined) updateData.owner_id = req.body.owner_id;
       if (req.body.milestone_id !== undefined) updateData.milestone_id = req.body.milestone_id;
+      if (req.body.position !== undefined) updateData.position = req.body.position;
       
       updateData.updated_at = new Date();
       
