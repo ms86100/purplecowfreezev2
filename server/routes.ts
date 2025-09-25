@@ -2230,6 +2230,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/teams/:teamId/members/:memberId", async (req, res) => {
+    try {
+      const memberId = req.params.memberId;
+      const memberData = {
+        display_name: req.body.member_name || req.body.display_name,
+        role: req.body.role,
+        email: req.body.email,
+        work_mode: req.body.work_mode || "office"
+      };
+      
+      const updatedMember = await db.update(teamMembers)
+        .set(memberData)
+        .where(eq(teamMembers.id, memberId))
+        .returning();
+        
+      if (updatedMember.length === 0) {
+        return res.status(404).json({
+          success: false,
+          error: "Team member not found"
+        });
+      }
+      
+      res.json({
+        success: true,
+        data: updatedMember[0]
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to update team member" 
+      });
+    }
+  });
+
+  app.delete("/api/teams/:teamId/members/:memberId", async (req, res) => {
+    try {
+      const memberId = req.params.memberId;
+      
+      const deletedMember = await db.delete(teamMembers)
+        .where(eq(teamMembers.id, memberId))
+        .returning();
+        
+      if (deletedMember.length === 0) {
+        return res.status(404).json({
+          success: false,
+          error: "Team member not found"
+        });
+      }
+      
+      res.json({
+        success: true,
+        data: { message: "Team member deleted successfully" }
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to delete team member" 
+      });
+    }
+  });
+
   // Team capacity service
   app.get("/api/team-capacity-service/projects/:projectId/teams", async (req, res) => {
     try {

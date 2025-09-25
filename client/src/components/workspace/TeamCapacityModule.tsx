@@ -263,10 +263,10 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
     setSelectedTeamId(teamId);
     setEditingTeamMember(member);
     setTeamMemberForm({
-      display_name: member.member_name,
+      display_name: member.display_name || member.member_name,
       role: member.role,
       email: member.stakeholder_id || '',
-      work_mode: member.work_mode
+      work_mode: member.work_mode || 'office'
     });
     setShowTeamMemberDialog(true);
   };
@@ -525,10 +525,9 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
                             <Card key={member.id} className="p-3">
                               <div className="flex items-center justify-between">
                                 <div>
-                                  <h4 className="font-medium">{member.member_name}</h4>
+                                  <h4 className="font-medium">{member.display_name || member.member_name}</h4>
                                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                     <span>{member.role}</span>
-                                    <Badge variant="outline">{member.work_mode}</Badge>
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -922,19 +921,6 @@ export const TeamCapacityModule: React.FC<TeamCapacityModuleProps> = ({ projectI
                 onChange={(e) => setTeamMemberForm(prev => ({ ...prev, email: e.target.value }))}
                 placeholder="member@company.com"
               />
-            </div>
-            <div>
-              <Label htmlFor="work_mode">Work Mode</Label>
-              <Select value={teamMemberForm.work_mode} onValueChange={(value) => setTeamMemberForm(prev => ({ ...prev, work_mode: value }))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select work mode" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="office">Office</SelectItem>
-                  <SelectItem value="wfh">Work from Home</SelectItem>
-                  <SelectItem value="hybrid">Hybrid</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setShowTeamMemberDialog(false)}>
