@@ -93,16 +93,30 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
     }
   };
 
-  // Filter tasks for the selected month (only show tasks with due dates in the month)
+  // Filter tasks for the selected month (show tasks that overlap with this month)
   const monthlyTasks = useMemo(() => {
     return tasks.filter(task => {
-      // Only show tasks that have a due date in this specific month
-      if (task.due_date) {
-        const dueDate = parseISO(task.due_date);
-        return dueDate >= monthStart && dueDate <= monthEnd;
+      // Determine task start and end dates
+      let taskStartDate: Date;
+      let taskEndDate: Date;
+      
+      // Use created_at as start date (when task was created)
+      if (task.created_at) {
+        taskStartDate = parseISO(task.created_at);
+      } else {
+        return false; // Skip tasks without created_at
       }
       
-      return false; // Don't show tasks without due dates
+      // Use due_date as end date, or created_at if no due date
+      if (task.due_date) {
+        taskEndDate = parseISO(task.due_date);
+      } else {
+        taskEndDate = taskStartDate; // Single point in time
+      }
+      
+      // Show task if it overlaps with the selected month
+      // Task overlaps if: task_start <= month_end AND task_end >= month_start
+      return taskStartDate <= monthEnd && taskEndDate >= monthStart;
     });
   }, [tasks, monthStart, monthEnd]);
 
@@ -138,32 +152,41 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
   }, [milestones, monthlyTasks]);
 
   const getTaskBarPosition = (task: Task) => {
-    if (!task.due_date) {
-      return null; // Don't show tasks without due dates
+    // Determine task start and end dates
+    let taskStartDate: Date;
+    let taskEndDate: Date;
+    
+    if (task.created_at) {
+      taskStartDate = parseISO(task.created_at);
+    } else {
+      return null;
     }
     
-    const dueDate = parseISO(task.due_date);
-    
-    // Check if due date is within the current month
-    if (dueDate < monthStart || dueDate > monthEnd) {
-      return null; // Don't show tasks outside current month
+    if (task.due_date) {
+      taskEndDate = parseISO(task.due_date);
+    } else {
+      taskEndDate = taskStartDate;
     }
     
-    // Calculate position based on the specific day within the month
-    const totalDaysInMonth = daysInMonth.length;
-    const dayOfMonth = dueDate.getDate(); // Gets day 1-31
+    // Calculate the portion of the task that overlaps with the current month
+    const taskOverlapStart = new Date(Math.max(taskStartDate.getTime(), monthStart.getTime()));
+    const taskOverlapEnd = new Date(Math.min(taskEndDate.getTime(), monthEnd.getTime()));
     
-    // Calculate position as percentage based on day position
-    const dayPosition = (dayOfMonth - 1) / (totalDaysInMonth - 1); // 0 to 1
-    const leftPercentage = dayPosition * 90; // Leave some margin
+    // Convert to month-relative positions (0-100%)
+    const monthDuration = monthEnd.getTime() - monthStart.getTime();
+    const overlapStartOffset = taskOverlapStart.getTime() - monthStart.getTime();
+    const overlapEndOffset = taskOverlapEnd.getTime() - monthStart.getTime();
     
-    // Bar width - make it span a few days for visibility
-    const barWidthInDays = 3;
-    const widthPercentage = (barWidthInDays / totalDaysInMonth) * 100;
+    const leftPercentage = (overlapStartOffset / monthDuration) * 100;
+    const rightPercentage = (overlapEndOffset / monthDuration) * 100;
+    const widthPercentage = rightPercentage - leftPercentage;
+    
+    // Ensure minimum visibility (at least 2% width)
+    const finalWidth = Math.max(widthPercentage, 2);
     
     return {
-      left: `${Math.max(0, Math.min(leftPercentage, 95))}%`,
-      width: `${Math.min(widthPercentage, 100 - leftPercentage)}%`
+      left: `${Math.max(0, Math.min(leftPercentage, 98))}%`,
+      width: `${Math.min(finalWidth, 100 - leftPercentage)}%`
     };
   };
 
