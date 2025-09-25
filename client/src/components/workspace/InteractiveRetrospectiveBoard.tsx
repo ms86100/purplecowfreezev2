@@ -281,14 +281,16 @@ export function InteractiveRetrospectiveBoard({ retrospective, onBack }: Interac
 
       if (actionResponse.success) {
         // Automatically create task in backlog with "From Retrospective" tag
+        // Find the owner by name
+        const selectedOwner = stakeholders.find(s => s.name === actionItemForm.who_responsible);
+        
         const backlogData = {
           title: actionItemForm.what_task,
           description: `${actionItemForm.how_approach ? actionItemForm.how_approach + '\n\n' : ''}Created from retrospective action item.\n\nOriginal card: "${selectedCard.text}"\nWhen: ${actionItemForm.when_sprint}\nWho: ${actionItemForm.who_responsible}`,
           priority: 'medium',
           source_type: 'retrospective',
           source_id: actionResponse.data?.actionItem?.id,
-          owner_id: stakeholders.find(s => s.name === actionItemForm.who_responsible)?.id,
-          tags: ['From Retrospective'] // Add the retrospective tag
+          ownerId: selectedOwner?.id || undefined // Use camelCase for API
         };
 
         const backlogResponse = await apiClient.createBacklogItem(retrospective.project_id, backlogData);
