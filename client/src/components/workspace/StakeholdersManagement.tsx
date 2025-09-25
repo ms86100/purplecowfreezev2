@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, UserPlus, Mail, Building, Edit, Trash2 } from 'lucide-react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -240,12 +241,18 @@ export function StakeholdersManagement({ projectId }: StakeholdersManagementProp
             <p className="text-sm text-muted-foreground">Manage project stakeholders and team members</p>
           </div>
           <Dialog open={isAddingStakeholder} onOpenChange={setIsAddingStakeholder}>
-            <DialogTrigger asChild>
-              <Button onClick={() => setIsAddingStakeholder(true)}>
-                <UserPlus className="h-4 w-4 mr-2" />
-                Add Stakeholder
-              </Button>
-            </DialogTrigger>
+            <PermissionWrapper 
+              projectId={projectId} 
+              module="stakeholders" 
+              requiredPermission="write"
+            >
+              <DialogTrigger asChild>
+                <Button onClick={() => setIsAddingStakeholder(true)}>
+                  <UserPlus className="h-4 w-4 mr-2" />
+                  Add Stakeholder
+                </Button>
+              </DialogTrigger>
+            </PermissionWrapper>
             <DialogContent className="sm:max-w-[500px]">
               <DialogHeader>
                 <DialogTitle>
@@ -364,10 +371,16 @@ export function StakeholdersManagement({ projectId }: StakeholdersManagementProp
                 <p className="text-muted-foreground text-center mb-4">
                   Add stakeholders to track project participants and assign tasks.
                 </p>
-                <Button onClick={() => setIsAddingStakeholder(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Stakeholder
-                </Button>
+                <PermissionWrapper 
+                  projectId={projectId} 
+                  module="stakeholders" 
+                  requiredPermission="write"
+                >
+                  <Button onClick={() => setIsAddingStakeholder(true)}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Stakeholder
+                  </Button>
+                </PermissionWrapper>
               </CardContent>
             </Card>
           ) : (
@@ -450,19 +463,30 @@ export function StakeholdersManagement({ projectId }: StakeholdersManagementProp
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => openEditDialog(stakeholder)}
+                            <PermissionWrapper 
+                              projectId={projectId} 
+                              module="stakeholders" 
+                              requiredPermission="write"
                             >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                <Button variant="ghost" size="sm">
-                                  <Trash2 className="h-4 w-4 text-destructive" />
-                                </Button>
-                              </AlertDialogTrigger>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => openEditDialog(stakeholder)}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                            </PermissionWrapper>
+                            <PermissionWrapper 
+                              projectId={projectId} 
+                              module="stakeholders" 
+                              requiredPermission="write"
+                            >
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button variant="ghost" size="sm">
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                  </Button>
+                                </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
                                   <AlertDialogTitle>Delete Stakeholder</AlertDialogTitle>
@@ -481,6 +505,7 @@ export function StakeholdersManagement({ projectId }: StakeholdersManagementProp
                                 </AlertDialogFooter>
                               </AlertDialogContent>
                             </AlertDialog>
+                            </PermissionWrapper>
                           </div>
                         </TableCell>
                       </TableRow>
