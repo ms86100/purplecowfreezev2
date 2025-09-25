@@ -4,7 +4,7 @@ import { useLocation } from 'wouter';
 import { useApiAuth } from '@/hooks/useApiAuth';
 import { useEffect } from 'react';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { ProjectSidebar } from '@/components/ProjectSidebar';
+import { AppSidebar } from '@/components/AppSidebar';
 import { ProjectWorkspaceContent } from '@/components/ProjectWorkspaceContent';
 import { ProjectBadge } from '@/components/ProjectBadge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -102,7 +102,7 @@ const ProjectWorkspace = () => {
         </header>
 
         <div className="flex flex-1">
-          <ProjectSidebar projectId={projectId} />
+          <AppSidebar />
           <main className="flex-1 overflow-auto">
             <ProjectWorkspaceContent projectId={projectId} currentModule={module} />
           </main>
