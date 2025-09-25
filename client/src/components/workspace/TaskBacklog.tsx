@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PermissionWrapper } from '@/components/PermissionWrapper';
 import { Plus, Edit2, Trash2, ArrowRight, Calendar, User, Download, Upload, CheckSquare, Square, Settings, ExternalLink, CheckCircle, XCircle, Clock, AlertTriangle, RefreshCw, Link, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -683,35 +684,53 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
         <div className="flex items-center gap-2">
           {/* Sync Operations */}
           <div className="flex items-center gap-1 mr-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleImportFromJira}
-              title="Import tasks from Jira project"
-              data-testid="button-import-from-jira"
+            <PermissionWrapper 
+              projectId={projectId} 
+              module="task_backlog" 
+              requiredPermission="write"
             >
-              <Download className="h-4 w-4 mr-1" />
-              Import from Jira
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={openExportDialog}
-              disabled={selectedItems.size === 0}
-              title="Export selected tasks to Jira"
-              data-testid="button-export-to-jira"
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleImportFromJira}
+                title="Import tasks from Jira project"
+                data-testid="button-import-from-jira"
+              >
+                <Download className="h-4 w-4 mr-1" />
+                Import from Jira
+              </Button>
+            </PermissionWrapper>
+            <PermissionWrapper 
+              projectId={projectId} 
+              module="task_backlog" 
+              requiredPermission="write"
             >
-              <Upload className="h-4 w-4 mr-1" />
-              Export to Jira ({selectedItems.size})
-            </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={openExportDialog}
+                disabled={selectedItems.size === 0}
+                title="Export selected tasks to Jira"
+                data-testid="button-export-to-jira"
+              >
+                <Upload className="h-4 w-4 mr-1" />
+                Export to Jira ({selectedItems.size})
+              </Button>
+            </PermissionWrapper>
           </div>
           <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-            <DialogTrigger asChild>
-            <Button onClick={() => setShowAddDialog(true)}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Backlog Item
-            </Button>
-          </DialogTrigger>
+            <PermissionWrapper 
+              projectId={projectId} 
+              module="task_backlog" 
+              requiredPermission="write"
+            >
+              <DialogTrigger asChild>
+              <Button onClick={() => setShowAddDialog(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Backlog Item
+              </Button>
+            </DialogTrigger>
+            </PermissionWrapper>
           <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
               <DialogTitle>Add Backlog Item</DialogTitle>
@@ -851,42 +870,60 @@ export function TaskBacklog({ projectId }: TaskBacklogProps) {
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openMoveDialog(item)}
+                  <PermissionWrapper 
+                    projectId={projectId} 
+                    module="task_backlog" 
+                    requiredPermission="write"
                   >
-                    <ArrowRight className="h-4 w-4 mr-1" />
-                    Move to Milestone
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openEditDialog(item)}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openMoveDialog(item)}
+                    >
+                      <ArrowRight className="h-4 w-4 mr-1" />
+                      Move to Milestone
+                    </Button>
+                  </PermissionWrapper>
+                  <PermissionWrapper 
+                    projectId={projectId} 
+                    module="task_backlog" 
+                    requiredPermission="write"
                   >
-                    <Edit2 className="h-4 w-4" />
-                  </Button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="outline" size="sm">
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Delete Backlog Item</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Are you sure you want to delete this backlog item? This action cannot be undone.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDelete(item.id)}>
-                          Delete
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openEditDialog(item)}
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </Button>
+                  </PermissionWrapper>
+                  <PermissionWrapper 
+                    projectId={projectId} 
+                    module="task_backlog" 
+                    requiredPermission="write"
+                  >
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete Backlog Item</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Are you sure you want to delete this backlog item? This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleDelete(item.id)}>
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </PermissionWrapper>
                 </div>
               </div>
             </CardHeader>
