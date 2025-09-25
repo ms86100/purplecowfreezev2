@@ -39,8 +39,8 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(11); // December (11)
+  const [selectedYear, setSelectedYear] = useState(2025);
   const [loading, setLoading] = useState(true);
 
   const currentMonthDate = new Date(selectedYear, selectedMonth, 1);
@@ -93,26 +93,16 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
     }
   };
 
-  // Filter tasks for the selected month (show tasks with due dates in the month OR created in the month)
+  // Filter tasks for the selected month (only show tasks with due dates in the month)
   const monthlyTasks = useMemo(() => {
     return tasks.filter(task => {
-      // Show tasks that have a due date in this month
+      // Only show tasks that have a due date in this specific month
       if (task.due_date) {
         const dueDate = parseISO(task.due_date);
-        if (dueDate >= monthStart && dueDate <= monthEnd) {
-          return true;
-        }
+        return dueDate >= monthStart && dueDate <= monthEnd;
       }
       
-      // Also show tasks created in this month (fallback)
-      if (task.created_at) {
-        const createdDate = parseISO(task.created_at);
-        if (createdDate >= monthStart && createdDate <= monthEnd) {
-          return true;
-        }
-      }
-      
-      return false;
+      return false; // Don't show tasks without due dates
     });
   }, [tasks, monthStart, monthEnd]);
 
@@ -148,51 +138,28 @@ export function MonthlyGanttView({ projectId }: MonthlyGanttViewProps) {
   }, [milestones, monthlyTasks]);
 
   const getTaskBarPosition = (task: Task) => {
-    // Show all tasks with colored bars regardless of due date
-    // This ensures tasks are always visible in the roadmap view
-    
-    let startDate: Date;
-    let endDate: Date;
-    
-    // Use created_at as start, due_date as end (or created_at if no due date)
-    if (task.created_at) {
-      startDate = parseISO(task.created_at);
-    } else {
-      return null;
+    if (!task.due_date) {
+      return null; // Don't show tasks without due dates
     }
     
-    if (task.due_date) {
-      endDate = parseISO(task.due_date);
-    } else {
-      endDate = startDate; // Single point if no due date
+    const dueDate = parseISO(task.due_date);
+    
+    // Check if due date is within the current month
+    if (dueDate < monthStart || dueDate > monthEnd) {
+      return null; // Don't show tasks outside current month
     }
     
-    // For roadmap view, always show task bar spanning the month
-    const startOfMonthTime = monthStart.getTime();
-    const endOfMonthTime = monthEnd.getTime();
-    const monthDuration = endOfMonthTime - startOfMonthTime;
+    // Calculate position based on the specific day within the month
+    const totalDaysInMonth = daysInMonth.length;
+    const dayOfMonth = dueDate.getDate(); // Gets day 1-31
     
-    // Calculate bar position - show task spanning from start to end of month
-    let leftPercentage = 0;
-    let widthPercentage = 100; // Full month width by default
+    // Calculate position as percentage based on day position
+    const dayPosition = (dayOfMonth - 1) / (totalDaysInMonth - 1); // 0 to 1
+    const leftPercentage = dayPosition * 90; // Leave some margin
     
-    // If task has specific timing, calculate more precise positioning
-    if (task.due_date) {
-      // Position based on due date within the month
-      const dueTime = endDate.getTime();
-      if (dueTime >= startOfMonthTime && dueTime <= endOfMonthTime) {
-        // Due date is in this month - position bar to align with due date
-        const dateOffset = dueTime - startOfMonthTime;
-        leftPercentage = (dateOffset / monthDuration) * 100;
-        widthPercentage = 8; // Smaller focused bar for specific due dates
-      } else {
-        // Due date outside month - show as ongoing task bar
-        widthPercentage = 25; // Medium width bar
-      }
-    } else {
-      // No due date - show as smaller ongoing task
-      widthPercentage = 15;
-    }
+    // Bar width - make it span a few days for visibility
+    const barWidthInDays = 3;
+    const widthPercentage = (barWidthInDays / totalDaysInMonth) * 100;
     
     return {
       left: `${Math.max(0, Math.min(leftPercentage, 95))}%`,
